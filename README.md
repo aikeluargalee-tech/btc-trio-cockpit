@@ -33,3 +33,7 @@ python -m http.server 8000
 ```
 
 GitHub Actions (`.github/workflows/build.yml`) runs unit tests and refreshes `data/cockpit.json` hourly at `:28` UTC (`cron: "28 * * * *"`). The cockpit also offers a manual **Refresh live feeds** button using CORS-enabled upstream Pages JSON directly.
+
+## Documentation
+
+- Architecture & design paper: [docs/PAPER.md](docs/PAPER.md)
