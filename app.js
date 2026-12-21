@@ -999,11 +999,17 @@ function renderCortex(cortex) {
       el(
         "p",
         {},
-        `Remote sanitized alarm: ${cortex.remote_summary.alarm_state || "UNKNOWN"}`,
+        `Remote sanitized sentinel: ${cortex.remote_summary.alarm_state || "UNKNOWN"}`,
         cortex.remote_summary.summary ? ` — ${cortex.remote_summary.summary}` : ""
       )
     );
-    nodes.push(el("p", { className: "source-stamp" }, `CORTEX feed: ${cortex.built_utc || "N/A"} / ${cortex.built_sgt || "N/A"}`));
+    nodes.push(
+      el(
+        "p",
+        { className: "source-stamp" },
+        `Sentinel feed (non-price, separate from local 1s CORTEX daemon): ${cortex.built_utc || "N/A"} / ${cortex.built_sgt || "N/A"}`
+      )
+    );
   } else {
     nodes.push(
       el(
