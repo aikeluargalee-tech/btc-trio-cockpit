@@ -31,6 +31,7 @@
             <li><span class="pill" data-status="OFFLINE" id="pill-nav"><span class="pill-glyph" aria-hidden="true">?</span> NAV: <span class="pill-state">…</span></span></li>
             <li><span class="pill" data-status="OFFLINE" id="pill-gate"><span class="pill-glyph" aria-hidden="true">?</span> GATE: <span class="pill-state">…</span></span></li>
             <li><span class="pill" data-status="LOCAL-ONLY" id="pill-cortex"><span class="pill-glyph" aria-hidden="true">◎</span> CORTEX: <span class="pill-state">LOCAL-ONLY</span></span></li>
+            <li><span class="pill" data-status="OFFLINE" id="pill-cg"><span class="pill-glyph" aria-hidden="true">?</span> CG: <span class="pill-state">…</span></span></li>
           </ul>
           <button type="button" class="refresh-btn" id="refresh-btn">Refresh live feeds</button>
           <span class="copy-wrap">
@@ -103,6 +104,25 @@
       </div>
       <footer class="card-footer">
         <span class="muted small">Extension hook: optional sanitized HTTPS feed (<code>CORTEX_REMOTE_URL</code>, no token, no % balances).</span>
+      </footer>
+    </article>
+
+    <article class="card card-internals" id="card-internals" aria-labelledby="internals-heading">
+      <header class="card-header">
+        <hgroup>
+          <p class="card-kicker">Card 6 · Network &amp; Internals</p>
+          <h2 id="internals-heading">Mempool · L13 Canary · CoinGlass</h2>
+        </hgroup>
+        <div class="card-badges">
+          <span class="pill" data-status="OFFLINE" id="cg-status-pill"><span class="pill-glyph" aria-hidden="true">?</span> <span id="cg-status-text">…</span></span>
+          <span class="age-label" id="cg-age">—</span>
+        </div>
+      </header>
+      <div class="card-content" id="internals-body">
+        <p class="muted">Loading snapshot…</p>
+      </div>
+      <footer class="card-footer">
+        <a href="https://aikeluargalee-tech.github.io/btc-coinglass-snapshot/" id="cg-link" target="_blank" rel="noopener noreferrer">Open CoinGlass Snapshot</a>
       </footer>
     </article>
 

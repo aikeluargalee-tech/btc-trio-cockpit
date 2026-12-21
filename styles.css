@@ -456,13 +456,15 @@ code {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       "eyes      brakes"
-      "alarm     conflicts"
+      "alarm     internals"
+      "conflicts conflicts"
       "bottom    bottom";
   }
 
   .card-eyes      { grid-area: eyes; }
   .card-brakes    { grid-area: brakes; }
   .card-alarm     { grid-area: alarm; }
+  .card-internals { grid-area: internals; }
   .card-conflicts { grid-area: conflicts; }
   .card-bottom    { grid-area: bottom; }
 }
@@ -472,6 +474,7 @@ code {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
       "eyes      brakes    alarm"
+      "internals internals internals"
       "conflicts conflicts conflicts"
       "bottom    bottom    bottom";
   }

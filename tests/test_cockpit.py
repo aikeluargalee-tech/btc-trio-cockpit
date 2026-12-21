@@ -258,6 +258,95 @@ class CockpitTests(unittest.TestCase):
         self.assertIn("function formatAiDataPacket", js_text)
         self.assertIn("Analysis Instructions", js_text)
 
+    def test_tip_canary_split_elevates_to_red(self) -> None:
+        nav = make_nav(
+            self.NOW - 1200,
+            network={
+                "status": "OK",
+                "tip_canary": {
+                    "mempool_height": 981040,
+                    "blockstream_height": 981038,
+                    "height_diff": 2,
+                    "hashes_match": False,
+                    "split_alert": True,
+                },
+            },
+        )
+        gp, gm = make_gate_pair(self.NOW - 1200)
+        snap = bs.build_cockpit_snapshot(nav, gp, gm, now_ts=self.NOW)
+        self.assertEqual(snap["bottom_line"]["light"], "RED")
+        self.assertIn("CHAIN SPLIT", snap["bottom_line"]["headline"])
+        self.assertTrue(any(c["severity"] == "veto" and "L13" in c["source"] for c in snap["conflicts"]))
+
+    def test_coinglass_crosscheck_drift_and_lag(self) -> None:
+        nav = make_nav(self.NOW - 1200)
+        nav["derivs"]["coinglass_btc_global"] = {
+            "ts": self.NOW - 1800,
+            "global_oi_usd": 35_000_000_000.0,
+            "btc_funding_8h_pct": 0.0020,
+            "btc_liq_total_24h_usd": 140_000_000.0,
+        }
+        cg_iso = dt.datetime.fromtimestamp(self.NOW - 1200, tz=dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        old_data_ms = int((self.NOW - 7 * 86400) * 1000)
+        cg = {
+            "generated": cg_iso,
+            "batch": 24,
+            "snapshot": {
+                "run_ts": cg_iso,
+                "src_ts": int((self.NOW - 1500) * 1000),
+                "regime": "long_unwinding",
+                "oi": 36_400_000_000.0,  # +4.0% drift -> flag
+                "funding_rate": 0.0021,
+                "liq_total_24h": 145_000_000.0,
+            },
+            "metrics": [
+                {
+                    "slug": "bitcoin-miner-netflow",
+                    "name": "Miner Net Flow",
+                    "group": "miners",
+                    "value": 37.5,
+                    "unit": "BTC",
+                    "data_ts": old_data_ms,
+                    "pct_recent": 94.2,
+                }
+            ],
+            "health": {"overview_ok": True, "metrics_ok": 15, "metrics_total": 15, "metrics_failed": []},
+        }
+        gp, gm = make_gate_pair(self.NOW - 1200)
+        snap = bs.build_cockpit_snapshot(nav, gp, gm, coinglass_payload=cg, now_ts=self.NOW)
+        self.assertEqual(snap["coinglass_lane"]["status"], "OK")
+        self.assertEqual(snap["coinglass_lane"]["max_onchain_lag_days"], 7)
+        self.assertTrue(snap["coinglass_lane"]["crosscheck_vs_nav"]["drift_flag"])
+        self.assertTrue(any(c["source"] == "CG ↔ NAV" for c in snap["conflicts"]))
+
+    def test_coinglass_timing_gap_suppresses_false_drift(self) -> None:
+        nav = make_nav(self.NOW - 1200)
+        nav["derivs"]["coinglass_btc_global"] = {
+            "ts": self.NOW - 1200,
+            "global_oi_usd": 35_000_000_000.0,
+            "btc_funding_8h_pct": 0.0020,
+            "btc_liq_total_24h_usd": 140_000_000.0,
+        }
+        cg_iso = dt.datetime.fromtimestamp(self.NOW - 10 * 3600, tz=dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        cg = {
+            "generated": cg_iso,
+            "batch": 23,
+            "snapshot": {"src_ts": int((self.NOW - 10 * 3600) * 1000), "oi": 40_000_000_000.0, "funding_rate": 0.02},
+            "metrics": [],
+            "health": {"overview_ok": True, "metrics_ok": 15, "metrics_total": 15, "metrics_failed": []},
+        }
+        gp, gm = make_gate_pair(self.NOW - 1200)
+        snap = bs.build_cockpit_snapshot(nav, gp, gm, coinglass_payload=cg, now_ts=self.NOW)
+        self.assertEqual(snap["coinglass_lane"]["status"], "STALE")
+        self.assertIsNone(snap["coinglass_lane"]["crosscheck_vs_nav"])
+
+    def test_coinglass_offline_does_not_force_red(self) -> None:
+        nav = make_nav(self.NOW - 1200)
+        gp, gm = make_gate_pair(self.NOW - 1200)
+        snap = bs.build_cockpit_snapshot(nav, gp, gm, coinglass_error="HTTP 503", now_ts=self.NOW)
+        self.assertEqual(snap["coinglass_lane"]["status"], "OFFLINE")
+        self.assertEqual(snap["bottom_line"]["light"], "NEUTRAL")
+
 
 if __name__ == "__main__":
     unittest.main()

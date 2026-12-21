@@ -21,11 +21,20 @@ const DEFAULT_CONFIG = {
       name: "CORTEX-BTC v2.7.1",
       local_endpoint_note: "127.0.0.1:8787 (X-Token, laptop-only — never exposed)",
     },
+    coinglass: {
+      name: "btc-coinglass-snapshot",
+      latest_url: "https://aikeluargalee-tech.github.io/btc-coinglass-snapshot/data/latest.json",
+      dashboard_url: "https://aikeluargalee-tech.github.io/btc-coinglass-snapshot/",
+    },
   },
   thresholds: {
     nav_max_age_h: 2.0,
     gate_max_age_h: 28.0,
     cortex_max_age_h: 2.0,
+    coinglass_max_age_h: 8.0,
+    cg_oi_drift_warn_pct: 3.0,
+    cg_funding_diff_warn_bps: 0.5,
+    cg_crosscheck_max_gap_h: 6.0,
     future_skew_s: 600.0,
     spot_drift_warn_pct: 0.5,
     spot_drift_amber_pct: 1.0,
@@ -398,6 +407,15 @@ function normalizeNavClient(m, err, nowSec, cfg) {
       headline: strOrNull(shock.headline),
     },
     catalysts_upcoming: upcoming.slice(0, 5),
+    network: m.network && typeof m.network === "object" ? m.network : null,
+    cg_global_ref: derivs.coinglass_btc_global && typeof derivs.coinglass_btc_global === "object"
+      ? {
+          ts: num(derivs.coinglass_btc_global.ts),
+          global_oi_usd: num(derivs.coinglass_btc_global.global_oi_usd),
+          btc_funding_8h_pct: num(derivs.coinglass_btc_global.btc_funding_8h_pct),
+          btc_liq_total_24h_usd: num(derivs.coinglass_btc_global.btc_liq_total_24h_usd),
+        }
+      : null,
   };
 }
 
@@ -550,7 +568,133 @@ function normalizeGateClient(pack, metrics, packErr, metricsErr, nowSec, cfg) {
   };
 }
 
-function buildConflictsAndBottomLineClient(nav, gate, cortex, thr) {
+function normalizeCoinglassClient(payload, err, nowSec, nav, cfg) {
+  const meta = (cfg.sources && cfg.sources.coinglass) || DEFAULT_CONFIG.sources.coinglass;
+  const thr = cfg.thresholds || DEFAULT_CONFIG.thresholds;
+  const maxAgeH = thr.coinglass_max_age_h || 8.0;
+  const base = {
+    id: "coinglass",
+    name: meta.name,
+    dashboard_url: meta.dashboard_url,
+    status: "OFFLINE",
+    secondary_statuses: [],
+    status_reasons: [],
+    built_ts: null,
+    built_utc: null,
+    built_sgt: null,
+    age_h: null,
+    max_age_h: maxAgeH,
+    batch: null,
+    metrics_ok: null,
+    metrics_total: null,
+    metrics_failed: [],
+    max_onchain_lag_days: null,
+    regime: null,
+    unique_highlights: [],
+    high_pctl_slugs: [],
+    crosscheck_vs_nav: null,
+  };
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    base.status_reasons = [err || "Upstream btc-coinglass-snapshot latest.json unavailable"];
+    return base;
+  }
+  const snap = payload.snapshot && typeof payload.snapshot === "object" ? payload.snapshot : {};
+  const builtTs = parseIsoUtcTs(payload.generated) ?? parseIsoUtcTs(snap.run_ts);
+  const fresh = evaluateClientFreshness(builtTs, nowSec, maxAgeH, thr.future_skew_s);
+  const health = payload.health && typeof payload.health === "object" ? payload.health : {};
+  const mOk = isFiniteNum(health.metrics_ok) ? Math.trunc(health.metrics_ok) : null;
+  const mTot = isFiniteNum(health.metrics_total) ? Math.trunc(health.metrics_total) : null;
+  const mFailed = strList(health.metrics_failed);
+  const featured = new Set([
+    "bitcoin-miner-netflow",
+    "bitcoin-total-miner-exchange-inflows",
+    "bitcoin-whale-exchange-deposit-volume",
+    "bitcoin-long-term-holder-loss-exchange-inflows",
+    "bitcoin-share-of-onchain-volume-in-profit",
+  ]);
+  const highlights = [];
+  const highPctl = [];
+  let maxLag = null;
+  for (const m of Array.isArray(payload.metrics) ? payload.metrics : []) {
+    if (!m || typeof m !== "object") continue;
+    const slug = strOrNull(m.slug);
+    if (!slug) continue;
+    const rawTs = num(m.data_ts);
+    const tsS = rawTs && rawTs > 1e11 ? rawTs / 1000 : rawTs;
+    let lagD = null;
+    let dataDate = null;
+    if (tsS && tsS > 0) {
+      lagD = Math.max(0, Math.floor((nowSec - tsS) / 86400));
+      dataDate = new Date(tsS * 1000).toISOString().slice(0, 10);
+      if (maxLag === null || lagD > maxLag) maxLag = lagD;
+    }
+    const pct = num(m.pct_recent);
+    if (pct !== null && pct >= 90) highPctl.push(`${slug} (${pct.toFixed(0)}%)`);
+    if (featured.has(slug) || (pct !== null && pct >= 90)) {
+      highlights.push({
+        slug,
+        name: strOrNull(m.name) || slug,
+        group: strOrNull(m.group) || "other",
+        value: num(m.value),
+        unit: strOrNull(m.unit),
+        pct_1y: pct !== null ? Math.round(pct * 10) / 10 : null,
+        data_date: dataDate,
+        data_age_days: lagD,
+      });
+    }
+  }
+  let xc = null;
+  const cgRef = nav && nav.cg_global_ref ? nav.cg_global_ref : null;
+  const cgSrcRaw = num(snap.src_ts);
+  const cgSrcS = cgSrcRaw && cgSrcRaw > 1e11 ? cgSrcRaw / 1000 : (cgSrcRaw ?? builtTs);
+  if (cgRef && cgSrcS !== null && isFiniteNum(cgRef.ts)) {
+    const gapH = Math.abs(cgRef.ts - cgSrcS) / 3600;
+    if (gapH <= (thr.cg_crosscheck_max_gap_h || 6.0)) {
+      const oiDrift = isFiniteNum(cgRef.global_oi_usd) && cgRef.global_oi_usd > 0 && isFiniteNum(snap.oi)
+        ? Math.round((((snap.oi - cgRef.global_oi_usd) / cgRef.global_oi_usd) * 100) * 100) / 100 : null;
+      const frDiff = isFiniteNum(cgRef.btc_funding_8h_pct) && isFiniteNum(snap.funding_rate)
+        ? Math.round(((snap.funding_rate - cgRef.btc_funding_8h_pct) * 100) * 1000) / 1000 : null;
+      const liqDrift = isFiniteNum(cgRef.btc_liq_total_24h_usd) && cgRef.btc_liq_total_24h_usd > 0 && isFiniteNum(snap.liq_total_24h)
+        ? Math.round((((snap.liq_total_24h - cgRef.btc_liq_total_24h_usd) / cgRef.btc_liq_total_24h_usd) * 100) * 100) / 100 : null;
+      const driftFlag = (oiDrift !== null && Math.abs(oiDrift) >= (thr.cg_oi_drift_warn_pct || 3.0))
+        || (frDiff !== null && Math.abs(frDiff) >= (thr.cg_funding_diff_warn_bps || 0.5));
+      xc = { ts_gap_h: Math.round(gapH * 100) / 100, oi_usd_drift_pct: oiDrift, funding_8h_diff_bps: frDiff, liq_24h_drift_pct: liqDrift, drift_flag: driftFlag };
+    }
+  }
+  const partialReasons = [];
+  if (health.overview_ok === false) partialReasons.push("CoinGlass overview_ok is false");
+  if (mFailed.length) partialReasons.push(`Failed metrics: ${mFailed.join(", ")}`);
+  else if (mOk !== null && mTot !== null && mOk < mTot) partialReasons.push(`Only ${mOk}/${mTot} on-chain metrics OK`);
+  const secondary = [];
+  let status = "OK";
+  if (fresh.stale) {
+    status = "STALE";
+    if (partialReasons.length) secondary.push("PARTIAL");
+  } else if (partialReasons.length) {
+    status = "PARTIAL";
+  }
+  return {
+    ...base,
+    status,
+    secondary_statuses: secondary,
+    status_reasons: [...fresh.reasons, ...partialReasons],
+    built_ts: builtTs,
+    built_utc: fmtUtc(builtTs),
+    built_sgt: fmtSgt(builtTs),
+    age_h: fresh.ageH,
+    batch: isFiniteNum(payload.batch) ? Math.trunc(payload.batch) : null,
+    metrics_ok: mOk,
+    metrics_total: mTot,
+    metrics_failed: mFailed,
+    max_onchain_lag_days: maxLag,
+    regime: strOrNull(snap.regime),
+    unique_highlights: highlights.slice(0, 8),
+    high_pctl_slugs: highPctl,
+    crosscheck_vs_nav: xc,
+  };
+}
+
+function buildConflictsAndBottomLineClient(nav, gate, cortex, thr, coinglass = null) {
   const conflicts = [];
   const add = (severity, source, detail) => conflicts.push({ severity, source, detail });
 
@@ -614,13 +758,33 @@ function buildConflictsAndBottomLineClient(nav, gate, cortex, thr) {
     const label = ev.hours_from_now < 0 ? "in progress" : `in ${ev.hours_from_now.toFixed(1)}h`;
     add(sev, `NAV · T${ev.tier ?? "?"}`, `${ev.name} (${label} · ${when})`);
   }
+  const tipCanary = nav.network && nav.network.tip_canary ? nav.network.tip_canary : {};
+  const tipSplit = tipCanary.split_alert === true;
+  if (tipSplit) {
+    add("veto", "NAV · L13", `Chain-split canary triggered: mempool.space=${tipCanary.mempool_height} vs blockstream.info=${tipCanary.blockstream_height} (diff=${tipCanary.height_diff}, hashes_match=${tipCanary.hashes_match})`);
+  }
+  if (coinglass && coinglass.status !== "OFFLINE") {
+    if (coinglass.status === "STALE" || coinglass.status === "PARTIAL") {
+      add("warn", "COINGLASS", `Internals lane is ${coinglass.status}: ${(coinglass.status_reasons || []).join("; ")}`);
+    }
+    if (coinglass.crosscheck_vs_nav && coinglass.crosscheck_vs_nav.drift_flag === true) {
+      const xc = coinglass.crosscheck_vs_nav;
+      add("warn", "CG ↔ NAV", `Cross-check drift: OI ${xc.oi_usd_drift_pct}% · Funding ${xc.funding_8h_diff_bps} bps (gap ${xc.ts_gap_h}h)`);
+    }
+    if ((coinglass.high_pctl_slugs || []).length) {
+      add("info", "COINGLASS", `1Y >=90th pct on-chain: ${coinglass.high_pctl_slugs.slice(0, 4).join(", ")}`);
+    }
+  } else if (coinglass && coinglass.status === "OFFLINE" && (coinglass.status_reasons || []).length) {
+    add("info", "COINGLASS", `Internals lane OFFLINE (optional cross-check): ${coinglass.status_reasons.join("; ")}`);
+  }
+
   if (cortex.status === "LOCAL-ONLY") add("info", "CORTEX", "Local-only smoke alarm (127.0.0.1:8787); Telegram carries remote alerts.");
   else if (["OFFLINE", "STALE", "PARTIAL"].includes(cortex.status)) add("warn", "CORTEX", `Remote smoke-alarm feed is ${cortex.status}; check Telegram.`);
 
   const navDeg = ["OFFLINE", "STALE", "PARTIAL"].includes(nav.status);
   const gateDeg = ["OFFLINE", "STALE", "PARTIAL"].includes(gate.status);
   const gateVeto = gate.status === "OFFLINE" || gate.verdict === "PROTECTIVE_TRIM" || la.protective_trim_triggered === true
-    || (gStatus && gStatus !== "CLEAR" && gStatus !== "UNKNOWN") || gEvents.length > 0 || (nav.catalyst_shock && nav.catalyst_shock.active === true);
+    || (gStatus && gStatus !== "CLEAR" && gStatus !== "UNKNOWN") || gEvents.length > 0 || (nav.catalyst_shock && nav.catalyst_shock.active === true) || tipSplit;
   const amber = navDeg || gateDeg || ["OFFLINE", "STALE", "PARTIAL"].includes(cortex.status)
     || gate.verdict === "WATCH" || urgentTier1 || nav.venues_agree === false
     || (spotDriftPct !== null && Math.abs(spotDriftPct) >= thr.spot_drift_amber_pct);
@@ -629,7 +793,9 @@ function buildConflictsAndBottomLineClient(nav, gate, cortex, thr) {
   let headline = `${gate.verdict || "WAIT"} — NAV+GATE fresh · CORTEX on Telegram`;
   if (gateVeto) {
     light = "RED";
-    headline = gate.status === "OFFLINE" ? "DATA OFFLINE — DO NOT ACT" : "VETO / PROTECTIVE ACTION ACTIVE";
+    headline = gate.status === "OFFLINE"
+      ? "DATA OFFLINE — DO NOT ACT"
+      : (tipSplit ? "CHAIN SPLIT / TIP DIVERGENCE — FREEZE ACTIONS" : "VETO / PROTECTIVE ACTION ACTIVE");
   } else if (amber) {
     light = "AMBER";
     headline = navDeg || gateDeg
@@ -907,6 +1073,83 @@ function renderBottomLine(bottom) {
   );
 }
 
+function renderInternals(nav, cg) {
+  const cgObj = cg || { status: "OFFLINE", status_reasons: ["Not configured"], age_h: null };
+  const badges = document.querySelector("#card-internals .card-badges");
+  renderCardBadges("cg-status-pill", "cg-status-text", badges, cgObj);
+  document.getElementById("cg-age").textContent = fmtAge(cgObj.age_h);
+  document.getElementById("cg-link").href = safeHref(cgObj.dashboard_url, DEFAULT_CONFIG.sources.coinglass.dashboard_url);
+
+  const body = document.getElementById("internals-body");
+  const nodes = [];
+  const net = nav && nav.network ? nav.network : null;
+  if (net && (net.status === "OK" || net.status === "PARTIAL")) {
+    const fees = net.fees_sat_vb || {};
+    const mp = net.mempool || {};
+    const mn = net.mining || {};
+    const tc = net.tip_canary || {};
+    const tipText = tc.split_alert === true
+      ? `SPLIT ALERT (${tc.mempool_height} vs ${tc.blockstream_height})`
+      : tc.split_alert === false
+        ? (tc.hashes_match ? `MATCH #${tc.mempool_height}` : `DIFF ${tc.height_diff} (#${tc.mempool_height})`)
+        : "PARTIAL";
+    nodes.push(
+      el(
+        "dl",
+        { className: "metrics-grid" },
+        buildMetricTile("Mempool Fees", isFiniteNum(fees.fastest) ? `${fees.fastest} / ${fees.hour} sat/vB` : "N/A", isFiniteNum(mp.tx_count) ? `${mp.tx_count.toLocaleString("en-US")} txs · ${fmtPlainNum(mp.vsize_mb, 1, " vMB")}` : null),
+        buildMetricTile("Hashrate", isFiniteNum(mn.hashrate_eh_s_latest) ? `${mn.hashrate_eh_s_latest.toFixed(1)} EH/s` : "N/A", isFiniteNum(mn.hashrate_eh_s_30d_change_pct) ? `30d ${fmtSignedNum(mn.hashrate_eh_s_30d_change_pct, 1, "%")} · retarget ${fmtSignedNum(mn.difficulty_est_change_pct, 1, "%")}` : null),
+        buildMetricTile("L13 Tip Canary", tipText, isFiniteNum(mn.difficulty_progress_pct) ? `epoch ${mn.difficulty_progress_pct.toFixed(1)}% · ${mn.difficulty_remaining_blocks ?? "?"} blk left` : "mempool vs blockstream")
+      )
+    );
+    if (tc.split_alert === true) {
+      nodes.push(el("p", { className: "callout callout-bad" }, "L13 Tip Canary divergence detected — verify chain status before acting."));
+    }
+  } else {
+    nodes.push(el("p", { className: "muted small" }, "Bitcoin network telemetry (mempool.space + L13 tip canary) not yet present in current NAV pack."));
+  }
+
+  if (cgObj.status === "OFFLINE") {
+    nodes.push(el("p", { className: "callout" }, `CoinGlass lane OFFLINE: ${(cgObj.status_reasons || []).join("; ") || "unavailable"}`));
+  } else {
+    const xc = cgObj.crosscheck_vs_nav;
+    const xcTxt = xc
+      ? `OI ${fmtSignedNum(xc.oi_usd_drift_pct, 2, "%")} · Fund ${fmtSignedNum(xc.funding_8h_diff_bps, 2, " bps")} (gap ${xc.ts_gap_h}h)${xc.drift_flag ? " · DRIFT FLAG" : ""}`
+      : "No timing-matched NAV overlap (<=6h)";
+    nodes.push(
+      el("p", { className: xc && xc.drift_flag ? "callout callout-warn" : "callout" },
+        `CoinGlass Batch #${cgObj.batch ?? "?"} · ${cgObj.metrics_ok ?? "?"}/${cgObj.metrics_total ?? "?"} slugs · max lag ${cgObj.max_onchain_lag_days ?? "?"}d · Cross-check: ${xcTxt}`
+      )
+    );
+    const hl = cgObj.unique_highlights || [];
+    if (hl.length) {
+      const tbody = el("tbody");
+      for (const h of hl) {
+        const valTxt = isFiniteNum(h.value) ? h.value.toLocaleString("en-US", { maximumFractionDigits: 3 }) : "N/A";
+        tbody.appendChild(
+          el("tr", {},
+            el("th", { scope: "row" }, h.name),
+            el("td", { className: "num" }, h.unit ? `${valTxt} ${h.unit}` : valTxt),
+            el("td", { className: "num" }, isFiniteNum(h.pct_1y) ? `${h.pct_1y.toFixed(1)}%` : "—"),
+            el("td", {}, el("span", { className: "src-date" }, `${h.data_date || "?"}${isFiniteNum(h.data_age_days) ? " (" + h.data_age_days + "d lag)" : ""}`))
+          )
+        );
+      }
+      nodes.push(
+        el("div", { className: "table-scroll", role: "region", "aria-label": "CoinGlass unique on-chain metrics", tabindex: "0" },
+          el("table", { className: "levels-table" },
+            el("caption", {}, "Unique daily on-chain metrics (1Y percentile · per-row lag)"),
+            el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Metric"), el("th", { scope: "col" }, "Value"), el("th", { scope: "col" }, "1Y Pctl"), el("th", { scope: "col" }, "Date"))),
+            tbody
+          )
+        )
+      );
+    }
+    nodes.push(el("p", { className: "source-stamp" }, `CoinGlass built: ${cgObj.built_utc || "N/A"} / ${cgObj.built_sgt || "N/A"}`));
+  }
+  clearAndAppend(body, ...nodes);
+}
+
 function renderSnapshot(snapshot, modeLabel) {
   lastSnapshot = snapshot;
   lastModeLabel = modeLabel;
@@ -914,13 +1157,17 @@ function renderSnapshot(snapshot, modeLabel) {
   document.getElementById("ts-utc").textContent = fmtUtc(builtTs) || snapshot.built_utc || "Unavailable";
   document.getElementById("ts-sgt").textContent = fmtSgt(builtTs) || snapshot.built_sgt || "Unavailable";
 
+  const cg = snapshot.coinglass_lane || { status: "OFFLINE", status_reasons: ["Not loaded"], age_h: null };
   setPill(document.getElementById("pill-nav"), "NAV", snapshot.nav.status);
   setPill(document.getElementById("pill-gate"), "GATE", snapshot.gate.status);
   setPill(document.getElementById("pill-cortex"), "CORTEX", snapshot.cortex.status);
+  const pillCg = document.getElementById("pill-cg");
+  if (pillCg) setPill(pillCg, "CG", cg.status);
 
   renderNav(snapshot.nav);
   renderGate(snapshot.gate);
   renderCortex(snapshot.cortex);
+  renderInternals(snapshot.nav, cg);
   renderConflicts(snapshot.conflicts);
   renderBottomLine(snapshot.bottom_line);
 
@@ -956,8 +1203,18 @@ function applyLiveAgeCheck(snapshot) {
   if (cortex.remote_feed_configured && cortex.status !== "OFFLINE" && isFiniteNum(cortex.built_ts)) {
     cortex.age_h = recomputeAge(cortex, nowSec);
   }
-  const { conflicts, bottom_line } = buildConflictsAndBottomLineClient(nav, gate, cortex, thr);
-  return { ...snapshot, nav, gate, cortex, conflicts, bottom_line };
+  const cg = snapshot.coinglass_lane ? { ...snapshot.coinglass_lane } : null;
+  if (cg && cg.status !== "OFFLINE" && isFiniteNum(cg.built_ts)) {
+    const f = evaluateClientFreshness(cg.built_ts, nowSec, cg.max_age_h || thr.coinglass_max_age_h || 8.0, thr.future_skew_s);
+    cg.age_h = f.ageH;
+    if (f.stale && cg.status !== "STALE") {
+      if (cg.status === "PARTIAL") cg.secondary_statuses = [...new Set([...(cg.secondary_statuses || []), "PARTIAL"])];
+      cg.status = "STALE";
+      cg.status_reasons = [...new Set([...(cg.status_reasons || []), ...f.reasons])];
+    }
+  }
+  const { conflicts, bottom_line } = buildConflictsAndBottomLineClient(nav, gate, cortex, thr, cg);
+  return { ...snapshot, nav, gate, cortex, coinglass_lane: cg, conflicts, bottom_line };
 }
 
 async function fetchJson(url) {
@@ -1010,14 +1267,17 @@ async function refreshLive() {
   const src = activeConfig.sources;
   const nowSec = Date.now() / 1000;
 
-  const [navRes, gatePackRes, gateMetricsRes] = await Promise.all([
+  const cgUrl = (src.coinglass && src.coinglass.latest_url) || DEFAULT_CONFIG.sources.coinglass.latest_url;
+  const [navRes, gatePackRes, gateMetricsRes, cgRes] = await Promise.all([
     fetchJson(src.nav.metrics_url),
     fetchJson(src.gate.pack_url),
     fetchJson(src.gate.metrics_url),
+    fetchJson(cgUrl),
   ]);
 
   const nav = normalizeNavClient(navRes.data, navRes.error, nowSec, activeConfig);
   const gate = normalizeGateClient(gatePackRes.data, gateMetricsRes.data, gatePackRes.error, gateMetricsRes.error, nowSec, activeConfig);
+  const coinglass = normalizeCoinglassClient(cgRes.data, cgRes.error, nowSec, nav, activeConfig);
   const cortex = (lastSnapshot && lastSnapshot.cortex) ? lastSnapshot.cortex : {
     id: "cortex",
     status: "LOCAL-ONLY",
@@ -1025,12 +1285,12 @@ async function refreshLive() {
     remote_feed_configured: false,
     status_reasons: [],
   };
-  const { conflicts, bottom_line } = buildConflictsAndBottomLineClient(nav, gate, cortex, activeConfig.thresholds);
+  const { conflicts, bottom_line } = buildConflictsAndBottomLineClient(nav, gate, cortex, activeConfig.thresholds, coinglass);
   renderSnapshot(
-    { built_ts: nowSec, nav, gate, cortex, conflicts, bottom_line },
+    { built_ts: nowSec, nav, gate, cortex, coinglass_lane: coinglass, conflicts, bottom_line },
     `Live CORS refresh (${fmtUtc(nowSec)} / ${fmtSgt(nowSec)})`
   );
-  announce(`Live feeds refreshed. NAV ${nav.status}, GATE ${gate.status}, CORTEX ${cortex.status}.`);
+  announce(`Live feeds refreshed. NAV ${nav.status}, GATE ${gate.status}, CORTEX ${cortex.status}, CG ${coinglass.status}.`);
   btn.disabled = false;
   btn.textContent = "Refresh live feeds";
 }
@@ -1128,6 +1388,21 @@ function formatAiDataPacket(snapshot) {
     );
   } else {
     lines.push("- LOCAL-ONLY / CHECK TELEGRAM (127.0.0.1:8787 laptop-only, token-gated — never exposed remotely; rely on Telegram alerts away from home)");
+  }
+
+  const cg = snapshot.coinglass_lane || null;
+  if (nav.network || cg) {
+    lines.push("", "## 3B. Network & Internals (mempool.space + CoinGlass Cross-Check)");
+    if (nav.network && nav.network.status) {
+      const f = nav.network.fees_sat_vb || {};
+      const mn = nav.network.mining || {};
+      const tc = nav.network.tip_canary || {};
+      lines.push(`- Network: fees ${f.fastest ?? "?"}/${f.hour ?? "?"} sat/vB · hashrate ${fmtPlainNum(mn.hashrate_eh_s_latest, 1, " EH/s")} · L13 tip_canary split_alert=${tc.split_alert}`);
+    }
+    if (cg) {
+      const xc = cg.crosscheck_vs_nav;
+      lines.push(`- CoinGlass Lane: ${cg.status} (batch #${cg.batch ?? "?"}, max lag ${cg.max_onchain_lag_days ?? "?"}d) · cross-check: ${xc ? `OI ${fmtSignedNum(xc.oi_usd_drift_pct, 2, "%")}, funding ${fmtSignedNum(xc.funding_8h_diff_bps, 2, " bps")}, drift=${xc.drift_flag}` : "N/A"}`);
+    }
   }
 
   lines.push("", "## 4. Conflicts, Vetoes & Gaps");

@@ -48,12 +48,22 @@ DEFAULT_SOURCES: dict[str, Any] = {
         "role": "Smoke Alarm",
         "local_endpoint_note": "127.0.0.1:8787 (X-Token, laptop-only — never exposed)",
     },
+    "coinglass": {
+        "name": "btc-coinglass-snapshot",
+        "role": "Internals Cross-Check",
+        "latest_url": "https://aikeluargalee-tech.github.io/btc-coinglass-snapshot/data/latest.json",
+        "dashboard_url": "https://aikeluargalee-tech.github.io/btc-coinglass-snapshot/",
+    },
 }
 
 DEFAULT_THRESHOLDS: dict[str, float] = {
     "nav_max_age_h": 2.0,
     "gate_max_age_h": 28.0,
     "cortex_max_age_h": 2.0,
+    "coinglass_max_age_h": 8.0,
+    "cg_oi_drift_warn_pct": 3.0,
+    "cg_funding_diff_warn_bps": 0.5,
+    "cg_crosscheck_max_gap_h": 6.0,
     "future_skew_s": 600.0,
     "spot_drift_warn_pct": 0.5,
     "spot_drift_amber_pct": 1.0,
@@ -300,6 +310,8 @@ def normalize_nav(
         "usd_calendar": None,
         "catalyst_shock": None,
         "catalysts_upcoming": [],
+        "network": None,
+        "cg_global_ref": None,
     }
     if metrics is None:
         base["status_reasons"] = [fetch_error or "Upstream metrics.json unavailable"]
@@ -352,6 +364,8 @@ def normalize_nav(
     usd_cal_raw = macro.get("usd_calendar") if isinstance(macro.get("usd_calendar"), dict) else {}
     cat_raw = macro.get("catalyst_schedule") if isinstance(macro.get("catalyst_schedule"), dict) else {}
     shock_raw = cat_raw.get("shock_flag") if isinstance(cat_raw.get("shock_flag"), dict) else {}
+    network_raw = metrics.get("network") if isinstance(metrics.get("network"), dict) else None
+    cg_nav_raw = derivs.get("coinglass_btc_global") if isinstance(derivs.get("coinglass_btc_global"), dict) else None
 
     catalysts_upcoming: list[dict[str, Any]] = []
     for ev in cat_raw.get("upcoming") or []:
@@ -473,6 +487,17 @@ def normalize_nav(
                 "triggered_utc": _str_or_none(shock_raw.get("triggered_utc")),
             },
             "catalysts_upcoming": catalysts_upcoming[:5],
+            "network": network_raw,
+            "cg_global_ref": (
+                {
+                    "ts": _num(cg_nav_raw.get("ts")),
+                    "global_oi_usd": _num(cg_nav_raw.get("global_oi_usd")),
+                    "btc_funding_8h_pct": _num(cg_nav_raw.get("btc_funding_8h_pct")),
+                    "btc_liq_total_24h_usd": _num(cg_nav_raw.get("btc_liq_total_24h_usd")),
+                }
+                if cg_nav_raw
+                else None
+            ),
         }
     )
     return base
@@ -787,11 +812,186 @@ def normalize_cortex(
     return base
 
 
+def normalize_coinglass(
+    payload: dict[str, Any] | None,
+    fetch_error: str | None,
+    now_ts: float,
+    nav: dict[str, Any] | None = None,
+    thresholds: dict[str, float] = DEFAULT_THRESHOLDS,
+    source_meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Read-only cross-check & unique daily on-chain lane from btc-coinglass-snapshot."""
+    meta = source_meta or DEFAULT_SOURCES["coinglass"]
+    max_age_h = thresholds.get("coinglass_max_age_h", 8.0)
+    base: dict[str, Any] = {
+        "id": "coinglass",
+        "name": meta["name"],
+        "role": meta["role"],
+        "dashboard_url": meta["dashboard_url"],
+        "status": "OFFLINE",
+        "secondary_statuses": [],
+        "status_reasons": [],
+        "built_ts": None,
+        "built_utc": None,
+        "built_sgt": None,
+        "age_h": None,
+        "max_age_h": max_age_h,
+        "batch": None,
+        "metrics_ok": None,
+        "metrics_total": None,
+        "metrics_failed": [],
+        "max_onchain_lag_days": None,
+        "regime": None,
+        "unique_highlights": [],
+        "high_pctl_slugs": [],
+        "crosscheck_vs_nav": None,
+    }
+    if payload is None:
+        base["status_reasons"] = [fetch_error or "Upstream btc-coinglass-snapshot latest.json unavailable"]
+        return base
+
+    built_ts = _parse_iso_utc_ts(payload.get("generated"))
+    snap = payload.get("snapshot") if isinstance(payload.get("snapshot"), dict) else {}
+    if built_ts is None:
+        built_ts = _parse_iso_utc_ts(snap.get("run_ts"))
+    is_stale, _inv_ts, age_h, stale_reasons = _evaluate_freshness(
+        built_ts, now_ts, max_age_h, thresholds["future_skew_s"]
+    )
+    health = payload.get("health") if isinstance(payload.get("health"), dict) else {}
+    m_ok = int(health["metrics_ok"]) if _is_finite_number(health.get("metrics_ok")) else None
+    m_tot = int(health["metrics_total"]) if _is_finite_number(health.get("metrics_total")) else None
+    m_failed = _str_list(health.get("metrics_failed"))
+
+    featured_slugs = {
+        "bitcoin-miner-netflow",
+        "bitcoin-total-miner-exchange-inflows",
+        "bitcoin-whale-exchange-deposit-volume",
+        "bitcoin-long-term-holder-loss-exchange-inflows",
+        "bitcoin-share-of-onchain-volume-in-profit",
+    }
+    highlights: list[dict[str, Any]] = []
+    high_pctl: list[str] = []
+    max_lag_days: int | None = None
+    metrics_list = payload.get("metrics") if isinstance(payload.get("metrics"), list) else []
+    for m in metrics_list:
+        if not isinstance(m, dict):
+            continue
+        slug = _str_or_none(m.get("slug"))
+        if not slug:
+            continue
+        data_ts_raw = _num(m.get("data_ts"))
+        data_ts_s = (data_ts_raw / 1000.0) if (data_ts_raw and data_ts_raw > 1e11) else data_ts_raw
+        lag_d: int | None = None
+        data_date: str | None = None
+        if data_ts_s is not None and data_ts_s > 0:
+            lag_d = max(0, int((now_ts - data_ts_s) // 86400))
+            data_date = dt.datetime.fromtimestamp(data_ts_s, tz=UTC).strftime("%Y-%m-%d")
+            if max_lag_days is None or lag_d > max_lag_days:
+                max_lag_days = lag_d
+        pct_1y = _num(m.get("pct_recent"))
+        if pct_1y is not None and pct_1y >= 90.0:
+            high_pctl.append(f"{slug} ({pct_1y:.0f}%)")
+        if slug in featured_slugs or (pct_1y is not None and pct_1y >= 90.0):
+            highlights.append(
+                {
+                    "slug": slug,
+                    "name": _str_or_none(m.get("name")) or slug,
+                    "group": _str_or_none(m.get("group")) or "other",
+                    "value": _num(m.get("value")),
+                    "unit": _str_or_none(m.get("unit")),
+                    "pct_1y": round(pct_1y, 1) if pct_1y is not None else None,
+                    "data_date": data_date,
+                    "data_age_days": lag_d,
+                }
+            )
+    highlights = highlights[:8]
+
+    # Timing-gated cross-check vs NAV's single-request coinglass_btc_global
+    crosscheck: dict[str, Any] | None = None
+    cg_ref = (nav or {}).get("cg_global_ref") if isinstance(nav, dict) else None
+    cg_src_ms = _num(snap.get("src_ts"))
+    cg_src_s = (cg_src_ms / 1000.0) if (cg_src_ms and cg_src_ms > 1e11) else (cg_src_ms or built_ts)
+    if cg_ref and cg_src_s is not None and _num(cg_ref.get("ts")) is not None:
+        gap_h = abs(float(cg_ref["ts"]) - cg_src_s) / 3600.0
+        max_gap_h = thresholds.get("cg_crosscheck_max_gap_h", 6.0)
+        if gap_h <= max_gap_h:
+            oi_drift_pct = None
+            nav_oi = _num(cg_ref.get("global_oi_usd"))
+            cg_oi = _num(snap.get("oi"))
+            if nav_oi and cg_oi and nav_oi > 0:
+                oi_drift_pct = round(((cg_oi - nav_oi) / nav_oi) * 100.0, 2)
+
+            fr_diff_bps = None
+            nav_fr = _num(cg_ref.get("btc_funding_8h_pct"))
+            cg_fr = _num(snap.get("funding_rate"))
+            if nav_fr is not None and cg_fr is not None:
+                fr_diff_bps = round((cg_fr - nav_fr) * 100.0, 3)  # % -> bps (x100)
+
+            liq_drift_pct = None
+            nav_liq = _num(cg_ref.get("btc_liq_total_24h_usd"))
+            cg_liq = _num(snap.get("liq_total_24h"))
+            if nav_liq and cg_liq and nav_liq > 0:
+                liq_drift_pct = round(((cg_liq - nav_liq) / nav_liq) * 100.0, 2)
+
+            drift_flag = bool(
+                (oi_drift_pct is not None and abs(oi_drift_pct) >= thresholds.get("cg_oi_drift_warn_pct", 3.0))
+                or (fr_diff_bps is not None and abs(fr_diff_bps) >= thresholds.get("cg_funding_diff_warn_bps", 0.5))
+            )
+            crosscheck = {
+                "ts_gap_h": round(gap_h, 2),
+                "oi_usd_drift_pct": oi_drift_pct,
+                "funding_8h_diff_bps": fr_diff_bps,
+                "liq_24h_drift_pct": liq_drift_pct,
+                "drift_flag": drift_flag,
+            }
+
+    partial_reasons: list[str] = []
+    if health.get("overview_ok") is False:
+        partial_reasons.append("CoinGlass overview_ok is false")
+    if m_failed:
+        partial_reasons.append(f"Failed metrics: {', '.join(m_failed)}")
+    elif m_ok is not None and m_tot is not None and m_ok < m_tot:
+        partial_reasons.append(f"Only {m_ok}/{m_tot} on-chain metrics OK")
+
+    secondary: list[str] = []
+    if is_stale:
+        status = "STALE"
+        if partial_reasons:
+            secondary.append("PARTIAL")
+    elif partial_reasons:
+        status = "PARTIAL"
+    else:
+        status = "OK"
+
+    base.update(
+        {
+            "status": status,
+            "secondary_statuses": secondary,
+            "status_reasons": stale_reasons + partial_reasons,
+            "built_ts": built_ts,
+            "built_utc": format_utc(built_ts),
+            "built_sgt": format_sgt(built_ts),
+            "age_h": age_h,
+            "batch": int(payload["batch"]) if _is_finite_number(payload.get("batch")) else None,
+            "metrics_ok": m_ok,
+            "metrics_total": m_tot,
+            "metrics_failed": m_failed,
+            "max_onchain_lag_days": max_lag_days,
+            "regime": _str_or_none(snap.get("regime")),
+            "unique_highlights": highlights,
+            "high_pctl_slugs": high_pctl,
+            "crosscheck_vs_nav": crosscheck,
+        }
+    )
+    return base
+
+
 def build_conflicts_and_bottom_line(
     nav: dict[str, Any],
     gate: dict[str, Any],
     cortex: dict[str, Any],
     thresholds: dict[str, float] = DEFAULT_THRESHOLDS,
+    coinglass: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, str]], dict[str, Any]]:
     conflicts: list[dict[str, str]] = []
 
@@ -893,7 +1093,32 @@ def build_conflicts_and_bottom_line(
         label = "in progress" if hrs < 0 else f"in {hrs:.1f}h"
         add(sev, f"NAV · T{tier or '?'}", f"{ev['name']} ({label} · {when_txt})")
 
-    # 5. CORTEX honesty reminder
+    # 5. L13 Tip Canary & CoinGlass Internals Cross-Check
+    tip_canary = _get_nested(nav, "network", "tip_canary") or {}
+    tip_split = tip_canary.get("split_alert") is True
+    if tip_split:
+        add(
+            "veto",
+            "NAV · L13",
+            f"Chain-split canary triggered: mempool.space={tip_canary.get('mempool_height')} vs blockstream.info={tip_canary.get('blockstream_height')} (diff={tip_canary.get('height_diff')}, hashes_match={tip_canary.get('hashes_match')})",
+        )
+
+    if coinglass and coinglass.get("status") != "OFFLINE":
+        if coinglass["status"] in ("STALE", "PARTIAL"):
+            add("warn", "COINGLASS", f"Internals lane is {coinglass['status']}: {'; '.join(coinglass.get('status_reasons') or [])}")
+        xc = coinglass.get("crosscheck_vs_nav") or {}
+        if xc.get("drift_flag") is True:
+            add(
+                "warn",
+                "CG ↔ NAV",
+                f"Cross-check drift: OI {xc.get('oi_usd_drift_pct')}% · Funding {xc.get('funding_8h_diff_bps')} bps (gap {xc.get('ts_gap_h')}h)",
+            )
+        if coinglass.get("high_pctl_slugs"):
+            add("info", "COINGLASS", f"1Y >=90th pct on-chain: {', '.join(coinglass['high_pctl_slugs'][:4])}")
+    elif coinglass and coinglass.get("status") == "OFFLINE" and coinglass.get("status_reasons"):
+        add("info", "COINGLASS", f"Internals lane OFFLINE (optional cross-check): {'; '.join(coinglass['status_reasons'])}")
+
+    # 6. CORTEX honesty reminder
     if cortex["status"] == "LOCAL-ONLY":
         add("info", "CORTEX", "Local-only smoke alarm (127.0.0.1:8787); Telegram carries remote alerts.")
     elif cortex["status"] in ("OFFLINE", "STALE", "PARTIAL"):
@@ -909,6 +1134,7 @@ def build_conflicts_and_bottom_line(
         or (g_status not in ("", "CLEAR", "UNKNOWN"))
         or bool(g_events)
         or shock.get("active") is True
+        or tip_split
     )
     amber_trigger = (
         nav_degraded
@@ -922,11 +1148,12 @@ def build_conflicts_and_bottom_line(
 
     if gate_veto:
         light = "RED"
-        headline = (
-            "DATA OFFLINE — DO NOT ACT"
-            if gate["status"] == "OFFLINE"
-            else "VETO / PROTECTIVE ACTION ACTIVE"
-        )
+        if gate["status"] == "OFFLINE":
+            headline = "DATA OFFLINE — DO NOT ACT"
+        elif tip_split:
+            headline = "CHAIN SPLIT / TIP DIVERGENCE — FREEZE ACTIONS"
+        else:
+            headline = "VETO / PROTECTIVE ACTION ACTIVE"
     elif amber_trigger:
         light = "AMBER"
         if nav_degraded or gate_degraded:
@@ -982,6 +1209,8 @@ def build_cockpit_snapshot(
     cortex_remote_url: str | None = None,
     cortex_payload: dict[str, Any] | None = None,
     cortex_error: str | None = None,
+    coinglass_payload: dict[str, Any] | None = None,
+    coinglass_error: str | None = None,
     now_ts: float | None = None,
     thresholds: dict[str, float] | None = None,
 ) -> dict[str, Any]:
@@ -993,9 +1222,22 @@ def build_cockpit_snapshot(
     nav = normalize_nav(nav_metrics, nav_error, ts, cfg)
     gate = normalize_gate(gate_pack, gate_metrics, gate_pack_error, gate_metrics_error, ts, cfg)
     cortex = normalize_cortex(cortex_remote_url, cortex_payload, cortex_error, ts, cfg)
-    conflicts, bottom_line = build_conflicts_and_bottom_line(nav, gate, cortex, cfg)
+    coinglass = (
+        normalize_coinglass(coinglass_payload, coinglass_error, ts, nav, cfg)
+        if (coinglass_payload is not None or coinglass_error is not None)
+        else None
+    )
+    conflicts, bottom_line = build_conflicts_and_bottom_line(nav, gate, cortex, cfg, coinglass=coinglass)
 
-    return {
+    health = {
+        "nav": nav["status"],
+        "gate": gate["status"],
+        "cortex": cortex["status"],
+    }
+    if coinglass is not None:
+        health["coinglass"] = coinglass["status"]
+
+    out = {
         "schema_version": "1.0",
         "app": "btc-trio-cockpit",
         "built_ts": round(ts, 0),
@@ -1005,17 +1247,16 @@ def build_cockpit_snapshot(
         "built_dual": format_dual(ts),
         "sources": DEFAULT_SOURCES,
         "thresholds": cfg,
-        "health": {
-            "nav": nav["status"],
-            "gate": gate["status"],
-            "cortex": cortex["status"],
-        },
+        "health": health,
         "nav": nav,
         "gate": gate,
         "cortex": cortex,
         "conflicts": conflicts,
         "bottom_line": bottom_line,
     }
+    if coinglass is not None:
+        out["coinglass_lane"] = coinglass
+    return out
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -1024,6 +1265,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--nav-metrics-file", help="Optional local NAV metrics.json (for offline testing)")
     p.add_argument("--gate-pack-file", help="Optional local GATE pack.json (for offline testing)")
     p.add_argument("--gate-metrics-file", help="Optional local GATE metrics.json (for offline testing)")
+    p.add_argument("--coinglass-file", help="Optional CoinGlass latest.json (for offline testing)")
     p.add_argument("--cortex-remote-url", default=os.environ.get("CORTEX_REMOTE_URL", ""))
     return p.parse_args(argv)
 
@@ -1045,6 +1287,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         gate_metrics, gate_metrics_err = fetch_json_url(DEFAULT_SOURCES["gate"]["metrics_url"])
 
+    if args.coinglass_file:
+        cg_payload, cg_err = read_json_file(Path(args.coinglass_file))
+    else:
+        cg_payload, cg_err = fetch_json_url(DEFAULT_SOURCES["coinglass"]["latest_url"])
+
     cortex_url = _str_or_none(args.cortex_remote_url)
     cortex_payload: dict[str, Any] | None = None
     cortex_err: str | None = None
@@ -1065,6 +1312,8 @@ def main(argv: list[str] | None = None) -> int:
         cortex_remote_url=cortex_url,
         cortex_payload=cortex_payload,
         cortex_error=cortex_err,
+        coinglass_payload=cg_payload,
+        coinglass_error=cg_err,
     )
 
     out_path = Path(args.out)
@@ -1072,8 +1321,8 @@ def main(argv: list[str] | None = None) -> int:
     out_path.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(
         f"Wrote {out_path} | built={snapshot['built_dual']} | "
-        f"NAV={snapshot['health']['nav']} GATE={snapshot['health']['gate']} CORTEX={snapshot['health']['cortex']} | "
-        f"light={snapshot['bottom_line']['light']}"
+        f"NAV={snapshot['health']['nav']} GATE={snapshot['health']['gate']} CORTEX={snapshot['health']['cortex']} "
+        f"CG={snapshot['health'].get('coinglass', 'N/A')} | light={snapshot['bottom_line']['light']}"
     )
     return 0
 
