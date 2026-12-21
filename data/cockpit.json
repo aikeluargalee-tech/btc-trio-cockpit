@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "app": "btc-trio-cockpit",
-  "built_ts": 1797837294.0,
-  "built_iso_utc": "2026-12-21T07:14:53Z",
-  "built_utc": "2026-12-21 07:14 UTC",
-  "built_sgt": "2026-12-21 15:14 SGT",
-  "built_dual": "2026-12-21 07:14 UTC / 2026-12-21 15:14 SGT",
+  "built_ts": 1797838275.0,
+  "built_iso_utc": "2026-12-21T07:31:14Z",
+  "built_utc": "2026-12-21 07:31 UTC",
+  "built_sgt": "2026-12-21 15:31 SGT",
+  "built_dual": "2026-12-21 07:31 UTC / 2026-12-21 15:31 SGT",
   "sources": {
     "nav": {
       "name": "BTC-AI-Navigator",
@@ -66,7 +66,7 @@
     "built_utc": "2026-12-21 07:14 UTC",
     "built_sgt": "2026-12-21 15:14 SGT",
     "built_iso_utc": "2026-12-21T07:14:00Z",
-    "age_h": 0.01,
+    "age_h": 0.29,
     "max_age_h": 2.0,
     "median_gap_h": 5.89,
     "pack_no": 87,
@@ -183,7 +183,7 @@
         "ts": 1798185600.0,
         "utc": "2026-12-25 08:00 UTC",
         "sgt": "2026-12-25 16:00 SGT",
-        "hours_from_now": 96.8
+        "hours_from_now": 96.5
       },
       {
         "name": "US Non-Farm Payrolls (Dec 2026)",
@@ -192,7 +192,7 @@
         "ts": 1799415000.0,
         "utc": "2027-01-08 13:30 UTC",
         "sgt": "2027-01-08 21:30 SGT",
-        "hours_from_now": 438.3
+        "hours_from_now": 438.0
       },
       {
         "name": "US CPI (Dec 2026)",
@@ -201,7 +201,7 @@
         "ts": 1799847000.0,
         "utc": "2027-01-13 13:30 UTC",
         "sgt": "2027-01-13 21:30 SGT",
-        "hours_from_now": 558.3
+        "hours_from_now": 558.0
       },
       {
         "name": "FOMC Rate Decision",
@@ -210,7 +210,7 @@
         "ts": 1801076400.0,
         "utc": "2027-01-27 19:00 UTC",
         "sgt": "2027-01-28 03:00 SGT",
-        "hours_from_now": 899.8
+        "hours_from_now": 899.5
       },
       {
         "name": "Deribit Q1 Quarterly Options Expiry",
@@ -219,7 +219,7 @@
         "ts": 1806048000.0,
         "utc": "2027-03-26 08:00 UTC",
         "sgt": "2027-03-26 16:00 SGT",
-        "hours_from_now": 2280.8
+        "hours_from_now": 2280.5
       }
     ],
     "network": {
@@ -276,7 +276,7 @@
     "built_utc": "2026-12-21 05:39 UTC",
     "built_sgt": "2026-12-21 13:39 SGT",
     "built_iso_utc": "2026-12-21T05:39:45Z",
-    "age_h": 1.59,
+    "age_h": 1.86,
     "max_age_h": 28.0,
     "protocol_version": "1.2",
     "report_number": 27,
@@ -390,8 +390,8 @@
     "light": "NEUTRAL",
     "headline": "WAIT — NAV+GATE fresh · CORTEX on Telegram",
     "rule": "NAV informs → GATE decides → CORTEX warns",
-    "nav_informs": "Spot $45,834.43 · OK (0.0h old)",
-    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:BEAR / E:ALL_HOSTILE · 1.6h old",
+    "nav_informs": "Spot $45,834.43 · OK (0.3h old)",
+    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:BEAR / E:ALL_HOSTILE · 1.9h old",
     "cortex_warns": "LOCAL-ONLY — check Telegram for smoke-alarm alerts.",
     "spot_drift_pct": 0.45
   },
@@ -406,7 +406,7 @@
     "built_ts": 1797831022.0,
     "built_utc": "2026-12-21 05:30 UTC",
     "built_sgt": "2026-12-21 13:30 SGT",
-    "age_h": 1.74,
+    "age_h": 2.01,
     "max_age_h": 8.0,
     "batch": 23,
     "metrics_ok": 15,
