@@ -126,8 +126,11 @@ function fmtUsd(v, decimals = 0) {
 function fmtSignedUsdM(v) {
   if (!isFiniteNum(v)) return "N/A";
   const m = v / 1e6;
-  const sign = m > 0 ? "+" : "";
-  return `${sign}$${m.toFixed(1)}M`;
+  const sign = m > 0 ? "+" : m < 0 ? "-" : "";
+  return `${sign}$${Math.abs(m).toLocaleString("en-US", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })}M`;
 }
 
 function fmtSignedNum(v, decimals = 0, suffix = "") {
@@ -781,7 +784,7 @@ function renderGate(gate) {
       el("th", { scope: "row" }, label),
       el("td", { className: "num" }, fmtUsd(a.price, 1)),
       el("td", { className: "num" }, isFiniteNum(a.dist_pct) ? fmtSignedNum(a.dist_pct, 2, "%") : "N/A"),
-      el("td", {}, `${a.tag || "?"}${a.date ? " · " + a.date : ""}`)
+      el("td", {}, el("span", { className: "src-tag" }, a.tag || "?"), a.date ? el("span", { className: "src-date" }, a.date) : null)
     );
   };
 

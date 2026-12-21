@@ -639,6 +639,20 @@ code {
   white-space: nowrap;
 }
 
+.src-tag {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.src-date {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 /* Gaps / flags callouts */
 .callout {
   padding: 0.55rem 0.7rem;
