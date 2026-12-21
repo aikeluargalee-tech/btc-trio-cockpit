@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "app": "btc-trio-cockpit",
-  "built_ts": 1797841816.0,
-  "built_iso_utc": "2026-12-21T08:30:16Z",
-  "built_utc": "2026-12-21 08:30 UTC",
-  "built_sgt": "2026-12-21 16:30 SGT",
-  "built_dual": "2026-12-21 08:30 UTC / 2026-12-21 16:30 SGT",
+  "built_ts": 1797875983.0,
+  "built_iso_utc": "2026-12-21T17:59:42Z",
+  "built_utc": "2026-12-21 17:59 UTC",
+  "built_sgt": "2026-12-22 01:59 SGT",
+  "built_dual": "2026-12-21 17:59 UTC / 2026-12-22 01:59 SGT",
   "sources": {
     "nav": {
       "name": "BTC-AI-Navigator",
@@ -48,9 +48,9 @@
     "catalyst_urgent_h": 24.0
   },
   "health": {
-    "nav": "OK",
+    "nav": "STALE",
     "gate": "OK",
-    "cortex": "OK",
+    "cortex": "STALE",
     "coinglass": "OK"
   },
   "nav": {
@@ -59,17 +59,19 @@
     "role": "Eyes",
     "dashboard_url": "https://aikeluargalee-tech.github.io/BTC-AI-Navigator/",
     "desk_url": "https://aikeluargalee-tech.github.io/BTC-AI-Navigator/desk/",
-    "status": "OK",
+    "status": "STALE",
     "secondary_statuses": [],
-    "status_reasons": [],
-    "built_ts": 1797841443.0,
-    "built_utc": "2026-12-21 08:24 UTC",
-    "built_sgt": "2026-12-21 16:24 SGT",
-    "built_iso_utc": "2026-12-21T08:24:03Z",
-    "age_h": 0.1,
+    "status_reasons": [
+      "Age 9.2h exceeds 2.0h freshness limit"
+    ],
+    "built_ts": 1797842925.0,
+    "built_utc": "2026-12-21 08:48 UTC",
+    "built_sgt": "2026-12-21 16:48 SGT",
+    "built_iso_utc": "2026-12-21T08:48:45Z",
+    "age_h": 9.18,
     "max_age_h": 2.0,
-    "median_gap_h": 5.76,
-    "pack_no": 88,
+    "median_gap_h": 5.4,
+    "pack_no": 89,
     "pack_version": "navigator v1.3",
     "complete": true,
     "core_complete": true,
@@ -86,7 +88,7 @@
         "id": "structure",
         "title": "1 STRUCTURE · own closed UTC klines",
         "status": "OK",
-        "age_h": 1.4
+        "age_h": 1.8
       },
       {
         "id": "spot_flow",
@@ -104,36 +106,36 @@
         "id": "onchain",
         "title": "4 ON-CHAIN · CoinMetrics + Algoros + Kote",
         "status": "OK",
-        "age_h": 32.4
+        "age_h": 32.8
       },
       {
         "id": "flows",
         "title": "5 FLOWS · ETF + Stablecoins",
         "status": "OK",
-        "age_h": 80.4
+        "age_h": 80.8
       },
       {
         "id": "macro",
         "title": "6 MACRO · Yahoo + FRED",
         "status": "OK",
-        "age_h": 104.4
+        "age_h": 104.8
       }
     ],
     "bad_sections": [],
-    "spot": 45609.17,
-    "venue_spread_pct": 0.0909,
+    "spot": 45598.98,
+    "venue_spread_pct": 0.0874,
     "venues_agree": true,
-    "cb_premium_bps": -9.08,
+    "cb_premium_bps": -8.0,
     "cvd_24h": -145.95,
     "cvd_7d": 8112.42,
     "cvd_30d": -5529.1,
-    "l2_imb_1pct": 4.69,
+    "l2_imb_1pct": 6.4,
     "d1": {
       "close": 46442.97,
       "ema21": 49359.93,
       "sma200": 68867.7,
-      "live_dist_ema21_pct": -7.6,
-      "live_dist_sma200_pct": -33.77,
+      "live_dist_ema21_pct": -7.62,
+      "live_dist_sma200_pct": -33.79,
       "atr14": 2905.83,
       "atr14_pct": 6.26,
       "rsi14": 36.5,
@@ -146,10 +148,10 @@
       "vah": 53300.0,
       "val": 42000.0
     },
-    "dvol": 69.57,
+    "dvol": 69.5,
     "dvol_percentile": 95.6,
-    "wing_skew": 8.87,
-    "okx_funding_8h_pct": 0.006792,
+    "wing_skew": 8.71,
+    "okx_funding_8h_pct": 0.007194,
     "etf_flows": {
       "d1_usd": 12600000.0,
       "d5_usd": -894990000.0,
@@ -183,7 +185,7 @@
         "ts": 1798185600.0,
         "utc": "2026-12-25 08:00 UTC",
         "sgt": "2026-12-25 16:00 SGT",
-        "hours_from_now": 95.5
+        "hours_from_now": 86.0
       },
       {
         "name": "US Non-Farm Payrolls (Dec 2026)",
@@ -192,7 +194,7 @@
         "ts": 1799415000.0,
         "utc": "2027-01-08 13:30 UTC",
         "sgt": "2027-01-08 21:30 SGT",
-        "hours_from_now": 437.0
+        "hours_from_now": 427.5
       },
       {
         "name": "US CPI (Dec 2026)",
@@ -201,7 +203,7 @@
         "ts": 1799847000.0,
         "utc": "2027-01-13 13:30 UTC",
         "sgt": "2027-01-13 21:30 SGT",
-        "hours_from_now": 557.0
+        "hours_from_now": 547.5
       },
       {
         "name": "FOMC Rate Decision",
@@ -210,7 +212,7 @@
         "ts": 1801076400.0,
         "utc": "2027-01-27 19:00 UTC",
         "sgt": "2027-01-28 03:00 SGT",
-        "hours_from_now": 898.5
+        "hours_from_now": 889.0
       },
       {
         "name": "Deribit Q1 Quarterly Options Expiry",
@@ -219,11 +221,11 @@
         "ts": 1806048000.0,
         "utc": "2027-03-26 08:00 UTC",
         "sgt": "2027-03-26 16:00 SGT",
-        "hours_from_now": 2279.5
+        "hours_from_now": 2270.0
       }
     ],
     "network": {
-      "ts": 1797841437,
+      "ts": 1797842919,
       "source": "mempool.space + blockstream.info",
       "status": "OK",
       "fees_sat_vb": {
@@ -234,34 +236,34 @@
         "minimum": 1
       },
       "mempool": {
-        "tx_count": 84426,
-        "vsize_mb": 36.37,
-        "total_fee_btc": 0.0501
+        "tx_count": 80384,
+        "vsize_mb": 35.69,
+        "total_fee_btc": 0.0471
       },
       "mining": {
-        "difficulty_progress_pct": 62.7,
-        "difficulty_est_change_pct": -2.9,
-        "difficulty_remaining_blocks": 752,
-        "difficulty_retarget_eta_utc": "2026-12-26T17:34:21Z",
-        "avg_block_time_sec": 618.4,
-        "hashrate_eh_s_latest": 903.89,
+        "difficulty_progress_pct": 62.95,
+        "difficulty_est_change_pct": -2.7,
+        "difficulty_remaining_blocks": 747,
+        "difficulty_retarget_eta_utc": "2026-12-26T16:51:44Z",
+        "avg_block_time_sec": 617.1,
+        "hashrate_eh_s_latest": 904.77,
         "hashrate_eh_s_30d_change_pct": -17.59
       },
       "tip_canary": {
-        "mempool_height": 981040,
-        "mempool_hash": "000000000000000000005dd74ec496e7cccd9bf62cbafaa5a0b5cdd73bd39ef7",
-        "blockstream_height": 981040,
-        "blockstream_hash": "000000000000000000005dd74ec496e7cccd9bf62cbafaa5a0b5cdd73bd39ef7",
+        "mempool_height": 981045,
+        "mempool_hash": "000000000000000000018c00bc735e7026abf6afe5236ba26c35430dadfc3de6",
+        "blockstream_height": 981045,
+        "blockstream_hash": "000000000000000000018c00bc735e7026abf6afe5236ba26c35430dadfc3de6",
         "height_diff": 0,
         "hashes_match": true,
         "split_alert": false
       }
     },
     "cg_global_ref": {
-      "ts": 1797841180.0,
-      "global_oi_usd": 35197090830.09,
-      "btc_funding_8h_pct": 0.00305,
-      "btc_liq_total_24h_usd": 143613164.15
+      "ts": 1797842557.0,
+      "global_oi_usd": 35241077408.17,
+      "btc_funding_8h_pct": 0.004009,
+      "btc_liq_total_24h_usd": 144960990.65
     }
   },
   "gate": {
@@ -276,7 +278,7 @@
     "built_utc": "2026-12-21 05:39 UTC",
     "built_sgt": "2026-12-21 13:39 SGT",
     "built_iso_utc": "2026-12-21T05:39:45Z",
-    "age_h": 2.84,
+    "age_h": 12.33,
     "max_age_h": 28.0,
     "protocol_version": "1.2",
     "report_number": 27,
@@ -345,27 +347,34 @@
     "id": "cortex",
     "name": "CORTEX-BTC v2.7.1",
     "role": "Smoke Alarm",
-    "status": "OK",
+    "status": "STALE",
     "secondary_statuses": [],
-    "badge": "CALM",
+    "badge": "STALE / CHECK TELEGRAM",
     "local_endpoint_note": "127.0.0.1:8787 (X-Token, laptop-only — never exposed)",
     "remote_feed_configured": true,
-    "built_ts": 1797841565.0,
-    "built_utc": "2026-12-21 08:26 UTC",
-    "built_sgt": "2026-12-21 16:26 SGT",
-    "built_iso_utc": "2026-12-21T08:26:05Z",
-    "age_h": 0.07,
+    "built_ts": 1797844392.0,
+    "built_utc": "2026-12-21 09:13 UTC",
+    "built_sgt": "2026-12-21 17:13 SGT",
+    "built_iso_utc": "2026-12-21T09:13:12Z",
+    "age_h": 8.78,
     "max_age_h": 2.0,
-    "status_reasons": [],
+    "status_reasons": [
+      "Age 8.8h exceeds 2.0h freshness limit"
+    ],
     "extension_hook": "Set optional CORTEX_REMOTE_URL (sanitized public HTTPS JSON, no X-Token or % balances) to enable remote read-only status.",
     "remote_summary": {
       "alarm_state": "CALM",
-      "summary": "L13 tip #981040 OK · L15 bitstamp_usdc:-2bps, coinbase_usdt:-9bps, kraken_usdt:-9bps · non-price sentinel CALM",
+      "summary": "L13 tip #981047 OK · L15 bitstamp_usdc:-2bps, coinbase_usdt:-9bps, kraken_usdt:-9bps · non-price sentinel CALM",
       "telegram_active": false
     },
     "gaps": []
   },
   "conflicts": [
+    {
+      "severity": "warn",
+      "source": "NAV",
+      "detail": "NAV is STALE: Age 9.2h exceeds 2.0h freshness limit"
+    },
     {
       "severity": "info",
       "source": "GATE · T",
@@ -377,19 +386,19 @@
       "detail": "Macro/ETF environment is ALL_HOSTILE"
     },
     {
-      "severity": "info",
-      "source": "COINGLASS",
-      "detail": "1Y >=90th pct on-chain: bitcoin-whale-exchange-deposit-volume (98%), bitcoin-whale-exchange-withdrawal-volume (97%)"
+      "severity": "warn",
+      "source": "CORTEX",
+      "detail": "Remote smoke-alarm feed is STALE; check Telegram."
     }
   ],
   "bottom_line": {
-    "light": "NEUTRAL",
-    "headline": "WAIT — NAV+GATE fresh · CORTEX on Telegram",
+    "light": "AMBER",
+    "headline": "CAUTION — STALE/PARTIAL DATA (GATE: WAIT)",
     "rule": "NAV informs → GATE decides → CORTEX warns",
-    "nav_informs": "Spot $45,609.17 · OK (0.1h old)",
-    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:BEAR / E:ALL_HOSTILE · 2.8h old",
-    "cortex_warns": "OK — CALM",
-    "spot_drift_pct": -0.04
+    "nav_informs": "Spot $45,598.98 · STALE (9.2h old)",
+    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:BEAR / E:ALL_HOSTILE · 12.3h old",
+    "cortex_warns": "STALE — STALE / CHECK TELEGRAM",
+    "spot_drift_pct": -0.06
   },
   "coinglass_lane": {
     "id": "coinglass",
@@ -399,17 +408,17 @@
     "status": "OK",
     "secondary_statuses": [],
     "status_reasons": [],
-    "built_ts": 1797831022.0,
-    "built_utc": "2026-12-21 05:30 UTC",
-    "built_sgt": "2026-12-21 13:30 SGT",
-    "age_h": 3.0,
+    "built_ts": 1797865484.0,
+    "built_utc": "2026-12-21 15:04 UTC",
+    "built_sgt": "2026-12-21 23:04 SGT",
+    "age_h": 2.92,
     "max_age_h": 8.0,
-    "batch": 23,
+    "batch": 24,
     "metrics_ok": 15,
     "metrics_total": 15,
     "metrics_failed": [],
-    "max_onchain_lag_days": 7,
-    "regime": "long_unwinding",
+    "max_onchain_lag_days": 3,
+    "regime": "short_buildup",
     "unique_highlights": [
       {
         "slug": "bitcoin-miner-netflow",
@@ -425,41 +434,31 @@
         "slug": "bitcoin-total-miner-exchange-inflows",
         "name": "Total Miner-to-Exchange Inflows",
         "group": "miners",
-        "value": 133.667,
+        "value": 54.0885,
         "unit": "BTC",
-        "pct_1y": 41.3,
-        "data_date": "2026-12-14",
-        "data_age_days": 7
+        "pct_1y": 0.2,
+        "data_date": "2026-12-20",
+        "data_age_days": 1
       },
       {
         "slug": "bitcoin-whale-exchange-deposit-volume",
         "name": "Whale Exchange Deposit Volume",
         "group": "whales",
-        "value": 37550.6,
+        "value": 1960.22,
         "unit": "BTC",
-        "pct_1y": 98.2,
-        "data_date": "2026-12-15",
-        "data_age_days": 6
-      },
-      {
-        "slug": "bitcoin-whale-exchange-withdrawal-volume",
-        "name": "Whale Exchange Withdrawal Volume",
-        "group": "whales",
-        "value": 33655.6,
-        "unit": "BTC",
-        "pct_1y": 97.2,
-        "data_date": "2026-12-15",
-        "data_age_days": 6
+        "pct_1y": 7.0,
+        "data_date": "2026-12-19",
+        "data_age_days": 2
       },
       {
         "slug": "bitcoin-share-of-onchain-volume-in-profit",
         "name": "Share of Transfer Volume in Profit",
         "group": "profit_loss",
-        "value": 0.687616,
+        "value": 0.43343,
         "unit": null,
-        "pct_1y": 77.3,
-        "data_date": "2026-12-19",
-        "data_age_days": 2
+        "pct_1y": 28.8,
+        "data_date": "2026-12-18",
+        "data_age_days": 3
       },
       {
         "slug": "bitcoin-long-term-holder-loss-exchange-inflows",
@@ -472,16 +471,7 @@
         "data_age_days": 2
       }
     ],
-    "high_pctl_slugs": [
-      "bitcoin-whale-exchange-deposit-volume (98%)",
-      "bitcoin-whale-exchange-withdrawal-volume (97%)"
-    ],
-    "crosscheck_vs_nav": {
-      "ts_gap_h": 2.96,
-      "oi_usd_drift_pct": -0.22,
-      "funding_8h_diff_bps": -0.11,
-      "liq_24h_drift_pct": -1.97,
-      "drift_flag": false
-    }
+    "high_pctl_slugs": [],
+    "crosscheck_vs_nav": null
   }
 }
