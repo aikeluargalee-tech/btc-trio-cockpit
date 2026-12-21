@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Read-only mobile-first BTC Trio Cockpit unifying BTC-AI-Navigator (Eyes), BTC-GATE-Protocol v1.2 (Brakes), and CORTEX-BTC v2.7.1 (Smoke Alarm).">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://aikeluargalee-tech.github.io; img-src 'self' data:; object-src 'none'; base-uri 'none';">
+  <title>BTC Trio Cockpit · Eyes · Brakes · Smoke Alarm</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a href="#cockpit-title" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="top-banner" aria-label="Cockpit status banner">
+    <div class="banner-inner">
+      <div class="banner-title-block">
+        <h1 id="cockpit-title" tabindex="-1">BTC Trio Cockpit</h1>
+        <p class="banner-sub">Read-only · Eyes → Brakes → Smoke Alarm</p>
+      </div>
+
+      <div class="banner-meta">
+        <p class="timestamp-pair" id="snapshot-timestamps">
+          <span class="tz-chip"><strong class="tz-label">UTC</strong> <span id="ts-utc">Loading…</span></span>
+          <span class="tz-chip"><strong class="tz-label">SGT</strong> <span id="ts-sgt">Loading…</span></span>
+        </p>
+
+        <div class="banner-controls">
+          <ul class="health-pills" aria-label="Layer health summary">
+            <li><span class="pill" data-status="OFFLINE" id="pill-nav"><span class="pill-glyph" aria-hidden="true">?</span> NAV: <span class="pill-state">…</span></span></li>
+            <li><span class="pill" data-status="OFFLINE" id="pill-gate"><span class="pill-glyph" aria-hidden="true">?</span> GATE: <span class="pill-state">…</span></span></li>
+            <li><span class="pill" data-status="LOCAL-ONLY" id="pill-cortex"><span class="pill-glyph" aria-hidden="true">◎</span> CORTEX: <span class="pill-state">LOCAL-ONLY</span></span></li>
+          </ul>
+          <button type="button" class="refresh-btn" id="refresh-btn">Refresh live feeds</button>
+        </div>
+      </div>
+    </div>
+    <p class="live-status visually-hidden" id="live-status" aria-live="polite"></p>
+  </header>
+
+  <main class="cockpit-grid">
+    <!-- Card 5 placed first visually on mobile? No — keep meaningful DOM order matching 1..5,
+         with prominent bottom-line placement as full-width Card 5 footer row or top priority.
+         User prompt lists Card 1..5 in order; keep exact DOM order 1..5 for clarity. -->
+
+    <article class="card card-eyes" id="card-nav" aria-labelledby="nav-heading">
+      <header class="card-header">
+        <hgroup>
+          <p class="card-kicker">Card 1 · Eyes</p>
+          <h2 id="nav-heading">BTC-AI-Navigator</h2>
+        </hgroup>
+        <div class="card-badges">
+          <span class="pill" data-status="OFFLINE" id="nav-status-pill"><span class="pill-glyph" aria-hidden="true">?</span> <span id="nav-status-text">…</span></span>
+          <span class="age-label" id="nav-age">—</span>
+        </div>
+      </header>
+      <div class="card-content" id="nav-body">
+        <p class="muted">Loading snapshot…</p>
+      </div>
+      <footer class="card-footer">
+        <a href="https://aikeluargalee-tech.github.io/BTC-AI-Navigator/" id="nav-link" target="_blank" rel="noopener noreferrer">Open NAV Dashboard</a>
+        <a href="https://aikeluargalee-tech.github.io/BTC-AI-Navigator/desk/" id="nav-desk-link" target="_blank" rel="noopener noreferrer">Open NAV Desk</a>
+      </footer>
+    </article>
+
+    <article class="card card-brakes" id="card-gate" aria-labelledby="gate-heading">
+      <header class="card-header">
+        <hgroup>
+          <p class="card-kicker">Card 2 · Brakes</p>
+          <h2 id="gate-heading">BTC-GATE-Protocol v1.2</h2>
+        </hgroup>
+        <div class="card-badges">
+          <span class="pill" data-status="OFFLINE" id="gate-status-pill"><span class="pill-glyph" aria-hidden="true">?</span> <span id="gate-status-text">…</span></span>
+          <span class="age-label" id="gate-age">—</span>
+        </div>
+      </header>
+      <div class="card-content" id="gate-body">
+        <p class="muted">Loading snapshot…</p>
+      </div>
+      <footer class="card-footer">
+        <a href="https://aikeluargalee-tech.github.io/BTC-GATE-Protocol/" id="gate-link" target="_blank" rel="noopener noreferrer">Open GATE Dashboard</a>
+      </footer>
+    </article>
+
+    <article class="card card-alarm" id="card-cortex" aria-labelledby="cortex-heading">
+      <header class="card-header">
+        <hgroup>
+          <p class="card-kicker">Card 3 · Smoke Alarm</p>
+          <h2 id="cortex-heading">CORTEX-BTC v2.7.1</h2>
+        </hgroup>
+        <div class="card-badges">
+          <span class="pill" data-status="LOCAL-ONLY" id="cortex-status-pill"><span class="pill-glyph" aria-hidden="true">◎</span> <span id="cortex-status-text">LOCAL-ONLY</span></span>
+        </div>
+      </header>
+      <div class="card-content" id="cortex-body">
+        <p class="alarm-callout"><strong>LOCAL-ONLY / CHECK TELEGRAM</strong></p>
+        <p>Snapshot server stays bound to <code>127.0.0.1:8787</code> with <code>X-Token</code> auth on your laptop — never exposed to GitHub Pages or public feeds. Away from home, rely on Telegram alerts.</p>
+      </div>
+      <footer class="card-footer">
+        <span class="muted small">Extension hook: optional sanitized HTTPS feed (<code>CORTEX_REMOTE_URL</code>, no token, no % balances).</span>
+      </footer>
+    </article>
+
+    <article class="card card-conflicts" id="card-conflicts" aria-labelledby="conflicts-heading">
+      <header class="card-header">
+        <hgroup>
+          <p class="card-kicker">Card 4 · Integrity</p>
+          <h2 id="conflicts-heading">Conflicts &amp; Vetoes</h2>
+        </hgroup>
+        <span class="count-badge" id="conflicts-count">0 flags</span>
+      </header>
+      <div class="card-content" id="conflicts-body">
+        <p class="muted">Loading snapshot…</p>
+      </div>
+    </article>
+
+    <article class="card card-bottom" id="card-bottom" data-light="AMBER" aria-labelledby="bottom-heading">
+      <header class="card-header">
+        <hgroup>
+          <p class="card-kicker">Card 5 · Plain-English Bottom Line</p>
+          <h2 id="bottom-heading">NAV informs → GATE decides → CORTEX warns</h2>
+        </hgroup>
+        <span class="light-badge" id="bottom-light" data-light="AMBER"><span aria-hidden="true">▲</span> <span id="bottom-light-text">LOADING</span></span>
+      </header>
+      <div class="card-content" id="bottom-body">
+        <p class="muted">Loading snapshot…</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p id="footer-mode">Source mode: GitHub Actions snapshot (<code>./data/cockpit.json</code>). All timestamps pinned to <strong>UTC</strong> and <strong>SGT (UTC+8)</strong>.</p>
+    <p>Read-only aggregator · Zero exchange API fetches · Zero duplicate math · Zero fabricated composite scores · Not financial advice.</p>
+  </footer>
+</body>
+</html>

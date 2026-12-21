@@ -1,0 +1,43 @@
+name: build cockpit snapshot
+
+on:
+  schedule:
+    - cron: "28 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cockpit-snapshot
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run unit tests (fail-closed, stale, gaps, security, UTC/SGT)
+        run: python -m unittest discover -s tests -v
+
+      - name: Build unified read-only cockpit snapshot
+        env:
+          CORTEX_REMOTE_URL: ${{ vars.CORTEX_REMOTE_URL }}
+        run: python build_snapshot.py --out data/cockpit.json
+
+      - name: Commit snapshot if changed
+        run: |
+          git config user.name  "cockpit-bot"
+          git config user.email "cockpit-bot@users.noreply.github.com"
+          git add data/cockpit.json
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

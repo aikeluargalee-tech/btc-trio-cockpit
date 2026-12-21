@@ -1,0 +1,375 @@
+{
+  "schema_version": "1.0",
+  "app": "btc-trio-cockpit",
+  "built_ts": 1797816289.0,
+  "built_iso_utc": "2026-12-21T01:24:49Z",
+  "built_utc": "2026-12-21 01:24 UTC",
+  "built_sgt": "2026-12-21 09:24 SGT",
+  "built_dual": "2026-12-21 01:24 UTC / 2026-12-21 09:24 SGT",
+  "sources": {
+    "nav": {
+      "name": "BTC-AI-Navigator",
+      "role": "Eyes",
+      "metrics_url": "https://aikeluargalee-tech.github.io/BTC-AI-Navigator/metrics.json",
+      "dashboard_url": "https://aikeluargalee-tech.github.io/BTC-AI-Navigator/",
+      "desk_url": "https://aikeluargalee-tech.github.io/BTC-AI-Navigator/desk/"
+    },
+    "gate": {
+      "name": "BTC-GATE-Protocol v1.2",
+      "role": "Brakes",
+      "pack_url": "https://aikeluargalee-tech.github.io/BTC-GATE-Protocol/pack.json",
+      "metrics_url": "https://aikeluargalee-tech.github.io/BTC-GATE-Protocol/metrics.json",
+      "dashboard_url": "https://aikeluargalee-tech.github.io/BTC-GATE-Protocol/"
+    },
+    "cortex": {
+      "name": "CORTEX-BTC v2.7.1",
+      "role": "Smoke Alarm",
+      "local_endpoint_note": "127.0.0.1:8787 (X-Token, laptop-only — never exposed)"
+    }
+  },
+  "thresholds": {
+    "nav_max_age_h": 2.0,
+    "gate_max_age_h": 28.0,
+    "cortex_max_age_h": 2.0,
+    "future_skew_s": 600.0,
+    "spot_drift_warn_pct": 0.5,
+    "spot_drift_amber_pct": 1.0,
+    "catalyst_warn_h": 72.0,
+    "catalyst_urgent_h": 24.0
+  },
+  "health": {
+    "nav": "STALE",
+    "gate": "OK",
+    "cortex": "LOCAL-ONLY"
+  },
+  "nav": {
+    "id": "nav",
+    "name": "BTC-AI-Navigator",
+    "role": "Eyes",
+    "dashboard_url": "https://aikeluargalee-tech.github.io/BTC-AI-Navigator/",
+    "desk_url": "https://aikeluargalee-tech.github.io/BTC-AI-Navigator/desk/",
+    "status": "STALE",
+    "secondary_statuses": [
+      "PARTIAL"
+    ],
+    "status_reasons": [
+      "Age 31.1h exceeds 2.0h freshness limit",
+      "NAV reports complete: false",
+      "Declared gaps: sopr, sth_sopr"
+    ],
+    "built_ts": 1797704489.0,
+    "built_utc": "2026-12-19 18:21 UTC",
+    "built_sgt": "2026-12-20 02:21 SGT",
+    "built_iso_utc": "2026-12-19T18:21:29Z",
+    "age_h": 31.06,
+    "max_age_h": 2.0,
+    "median_gap_h": 6.81,
+    "pack_no": 83,
+    "pack_version": "navigator v1.3",
+    "complete": false,
+    "core_complete": true,
+    "full_complete": false,
+    "gaps": [
+      "sopr",
+      "sth_sopr"
+    ],
+    "flags": [
+      "Every kline-derived indicator uses CLOSED UTC bars only (forming candles excluded); live spot tickers, L2 books, DVOL, and Algoros SOPR reflect current-session snapshots",
+      "Derived values say DERIVED; estimated liquidation figures say ESTIMATED and are strictly separate from visible L2 order books",
+      "Two paid-only on-chain pillars (real-time SOPR and exchange netflow) remain declared as gaps — not zeros",
+      "Gaps: sopr, sth_sopr"
+    ],
+    "sections": [
+      {
+        "id": "structure",
+        "title": "1 STRUCTURE · own closed UTC klines",
+        "status": "OK",
+        "age_h": 1.4
+      },
+      {
+        "id": "spot_flow",
+        "title": "2 SPOT FLOW & BOOK · executed + L2",
+        "status": "OK",
+        "age_h": 0.0
+      },
+      {
+        "id": "derivs",
+        "title": "3 DERIVS · OKX + Deribit + CMC",
+        "status": "OK",
+        "age_h": 0.0
+      },
+      {
+        "id": "onchain",
+        "title": "4 ON-CHAIN · CoinMetrics + Algoros + Kote",
+        "status": "OK",
+        "age_h": 42.4
+      },
+      {
+        "id": "flows",
+        "title": "5 FLOWS · ETF + Stablecoins",
+        "status": "OK",
+        "age_h": 42.4
+      },
+      {
+        "id": "macro",
+        "title": "6 MACRO · Yahoo + FRED",
+        "status": "OK",
+        "age_h": 66.4
+      }
+    ],
+    "bad_sections": [],
+    "spot": 46711.75,
+    "venue_spread_pct": 0.088,
+    "venues_agree": true,
+    "cb_premium_bps": -8.79,
+    "cvd_24h": 1440.31,
+    "cvd_7d": 6210.06,
+    "cvd_30d": -11504.49,
+    "l2_imb_1pct": -1.47,
+    "d1": {
+      "close": 45741.63,
+      "ema21": 49909.12,
+      "sma200": 69054.62,
+      "live_dist_ema21_pct": -6.41,
+      "live_dist_sma200_pct": -32.36,
+      "atr14": 3093.07,
+      "atr14_pct": 6.76,
+      "rsi14": 33.2,
+      "adx14": 47.3,
+      "rv30_pct": 85.1
+    },
+    "vp_30d": {
+      "days": 30,
+      "poc": 47550.0,
+      "vah": 56100.0,
+      "val": 41100.0
+    },
+    "dvol": 67.71,
+    "dvol_percentile": 94.4,
+    "wing_skew": 8.88,
+    "okx_funding_8h_pct": 0.006741,
+    "etf_flows": {
+      "d1_usd": 12600000.0,
+      "d5_usd": -894990000.0,
+      "d20_usd": -3857309369.8,
+      "window_end": "2026-12-18",
+      "excludes": [
+        "MSBT"
+      ]
+    },
+    "fear_greed": {
+      "value": 12,
+      "classification": "Extreme Fear"
+    },
+    "usd_calendar": {
+      "status": "WEEKEND_ROLLOVER",
+      "reason": "ending week complete; ForexFactory nextweek feed unavailable (404)",
+      "next_high_title": null,
+      "next_high_utc": null,
+      "next_high_sgt": null
+    },
+    "catalyst_shock": {
+      "active": false,
+      "headline": null,
+      "triggered_utc": null
+    },
+    "catalysts_upcoming": [
+      {
+        "name": "Deribit Q4 Quarterly Options Expiry",
+        "tier": 1,
+        "category": "options_expiry",
+        "ts": 1798185600.0,
+        "utc": "2026-12-25 08:00 UTC",
+        "sgt": "2026-12-25 16:00 SGT",
+        "hours_from_now": 102.6
+      },
+      {
+        "name": "US Non-Farm Payrolls (Dec 2026)",
+        "tier": 1,
+        "category": "macro",
+        "ts": 1799415000.0,
+        "utc": "2027-01-08 13:30 UTC",
+        "sgt": "2027-01-08 21:30 SGT",
+        "hours_from_now": 444.1
+      },
+      {
+        "name": "US CPI (Dec 2026)",
+        "tier": 1,
+        "category": "macro",
+        "ts": 1799847000.0,
+        "utc": "2027-01-13 13:30 UTC",
+        "sgt": "2027-01-13 21:30 SGT",
+        "hours_from_now": 564.1
+      },
+      {
+        "name": "FOMC Rate Decision",
+        "tier": 1,
+        "category": "central_bank",
+        "ts": 1801076400.0,
+        "utc": "2027-01-27 19:00 UTC",
+        "sgt": "2027-01-28 03:00 SGT",
+        "hours_from_now": 905.6
+      },
+      {
+        "name": "Deribit Q1 Quarterly Options Expiry",
+        "tier": 1,
+        "category": "options_expiry",
+        "ts": 1806048000.0,
+        "utc": "2027-03-26 08:00 UTC",
+        "sgt": "2027-03-26 16:00 SGT",
+        "hours_from_now": 2286.6
+      }
+    ]
+  },
+  "gate": {
+    "id": "gate",
+    "name": "BTC-GATE-Protocol v1.2",
+    "role": "Brakes",
+    "dashboard_url": "https://aikeluargalee-tech.github.io/BTC-GATE-Protocol/",
+    "status": "OK",
+    "secondary_statuses": [],
+    "status_reasons": [],
+    "built_ts": 1797742713.0,
+    "built_utc": "2026-12-20 04:58 UTC",
+    "built_sgt": "2026-12-20 12:58 SGT",
+    "built_iso_utc": "2026-12-20T04:58:33Z",
+    "age_h": 20.44,
+    "max_age_h": 28.0,
+    "protocol_version": "1.2",
+    "report_number": 26,
+    "pack_no": 26,
+    "complete": true,
+    "gaps": [],
+    "live_price": 46395.4,
+    "source_exchange": "OKX",
+    "last_closed_1d_date": "2026-12-19",
+    "atr14": 3012.62,
+    "verdict": "WAIT",
+    "reason": "Mid-range between OBSERVED Anchors; alerts set",
+    "layer_g": {
+      "status": "CLEAR",
+      "tier": "NONE",
+      "reason": "No qualifying Tier-1/Tier-2 event in window",
+      "active_events": [],
+      "size_multiplier": 1.0
+    },
+    "layer_a": {
+      "band_status": "MID_RANGE",
+      "protective_trim_triggered": false,
+      "touch_tolerance_pct": 0.5,
+      "atr_quarter": 753.15
+    },
+    "layer_t": {
+      "state": "BEAR",
+      "note": "Price below 1D EMA21 & SMA200 with descending swings",
+      "ema21": 49651.2,
+      "sma200": 68955.84,
+      "pct_vs_ema21": -5.19,
+      "pct_vs_sma200": -31.73
+    },
+    "layer_e": {
+      "state": "ALL_HOSTILE",
+      "data_gaps": [],
+      "dxy_value": 106.29,
+      "dxy_dir": "RISING",
+      "dfii10_value": 2.86,
+      "dfii10_dir": "RISING",
+      "etf_20d_usd_m": -3857.31,
+      "etf_dir": "OUTFLOWS"
+    },
+    "anchors": {
+      "resistance": {
+        "price": 51100.1,
+        "date": "2026-12-09",
+        "tag": "OBSERVED",
+        "dist_pct": 10.14
+      },
+      "support": {
+        "price": 42511.6,
+        "date": "2026-12-16",
+        "tag": "OBSERVED",
+        "dist_pct": -8.37
+      },
+      "invalidation": {
+        "price": 40787.1,
+        "date": "2026-12-05",
+        "tag": "OBSERVED",
+        "dist_pct": -12.09
+      }
+    }
+  },
+  "cortex": {
+    "id": "cortex",
+    "name": "CORTEX-BTC v2.7.1",
+    "role": "Smoke Alarm",
+    "status": "LOCAL-ONLY",
+    "secondary_statuses": [],
+    "badge": "LOCAL-ONLY / CHECK TELEGRAM",
+    "local_endpoint_note": "127.0.0.1:8787 (X-Token, laptop-only — never exposed)",
+    "remote_feed_configured": false,
+    "built_ts": null,
+    "built_utc": null,
+    "built_sgt": null,
+    "built_iso_utc": null,
+    "age_h": null,
+    "max_age_h": 2.0,
+    "status_reasons": [
+      "Snapshot server is bound to 127.0.0.1:8787 with X-Token auth (laptop-only).",
+      "Telegram handles away-from-home smoke-alarm alerts."
+    ],
+    "extension_hook": "Set optional CORTEX_REMOTE_URL (sanitized public HTTPS JSON, no X-Token or % balances) to enable remote read-only status.",
+    "remote_summary": null,
+    "gaps": []
+  },
+  "conflicts": [
+    {
+      "severity": "warn",
+      "source": "NAV",
+      "detail": "NAV is STALE: Age 31.1h exceeds 2.0h freshness limit; NAV reports complete: false; Declared gaps: sopr, sth_sopr"
+    },
+    {
+      "severity": "warn",
+      "source": "NAV",
+      "detail": "Declared data gaps (not zero): sopr, sth_sopr"
+    },
+    {
+      "severity": "info",
+      "source": "GATE · T",
+      "detail": "1D trend is BEAR (Price below 1D EMA21 & SMA200 with descending swings)"
+    },
+    {
+      "severity": "warn",
+      "source": "GATE · E",
+      "detail": "Macro/ETF environment is ALL_HOSTILE"
+    },
+    {
+      "severity": "info",
+      "source": "NAV ↔ GATE",
+      "detail": "Short-term spot CVD 24h is positive (+1,440 BTC) while GATE 1D trend is BEAR"
+    },
+    {
+      "severity": "warn",
+      "source": "NAV ↔ GATE",
+      "detail": "Spot snapshot drift +0.68% (NAV $46,711.75 vs GATE $46,395.40 — different build times)"
+    },
+    {
+      "severity": "info",
+      "source": "NAV · CAL",
+      "detail": "USD macro calendar WEEKEND_ROLLOVER: ending week complete; ForexFactory nextweek feed unavailable (404)"
+    },
+    {
+      "severity": "info",
+      "source": "CORTEX",
+      "detail": "Local-only smoke alarm (127.0.0.1:8787); Telegram carries remote alerts."
+    }
+  ],
+  "bottom_line": {
+    "light": "AMBER",
+    "headline": "CAUTION — STALE/PARTIAL DATA (GATE: WAIT)",
+    "rule": "NAV informs → GATE decides → CORTEX warns",
+    "nav_informs": "Spot $46,711.75 · STALE (31.1h old) · gaps: sopr, sth_sopr",
+    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:BEAR / E:ALL_HOSTILE · 20.4h old",
+    "cortex_warns": "LOCAL-ONLY — check Telegram for smoke-alarm alerts.",
+    "spot_drift_pct": 0.68
+  }
+}
