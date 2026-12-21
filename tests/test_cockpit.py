@@ -251,6 +251,12 @@ class CockpitTests(unittest.TestCase):
         self.assertNotIn("github.io/btc-gate-protocol", (ROOT / "build_snapshot.py").read_text(encoding="utf-8"))
         self.assertNotIn("github.io/btc-gate-protocol", js_text)
         self.assertNotIn("github.io/btc-gate-protocol", (ROOT / "index.html").read_text(encoding="utf-8"))
+        # Ensure AI data packet copy button is wired cleanly with accessible feedback.
+        html_text = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="copy-packet-btn"', html_text)
+        self.assertIn('role="status"', html_text)
+        self.assertIn("function formatAiDataPacket", js_text)
+        self.assertIn("Analysis Instructions", js_text)
 
 
 if __name__ == "__main__":

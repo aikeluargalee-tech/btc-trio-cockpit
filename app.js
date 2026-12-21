@@ -70,6 +70,9 @@ const LIGHT_META = {
 
 let activeConfig = DEFAULT_CONFIG;
 let lastSnapshot = null;
+let lastModeLabel = "GitHub Actions snapshot (./data/cockpit.json)";
+let lastCopyMessage = "";
+const copyTimers = new WeakMap();
 
 function formatWithParts(fmt, tsSec, tzSuffix) {
   if (!isFiniteNum(tsSec)) return null;
@@ -906,6 +909,7 @@ function renderBottomLine(bottom) {
 
 function renderSnapshot(snapshot, modeLabel) {
   lastSnapshot = snapshot;
+  lastModeLabel = modeLabel;
   const builtTs = num(snapshot.built_ts);
   document.getElementById("ts-utc").textContent = fmtUtc(builtTs) || snapshot.built_utc || "Unavailable";
   document.getElementById("ts-sgt").textContent = fmtSgt(builtTs) || snapshot.built_sgt || "Unavailable";
@@ -1031,7 +1035,195 @@ async function refreshLive() {
   btn.textContent = "Refresh live feeds";
 }
 
+function fmtPlainNum(v, decimals = 0, suffix = "") {
+  if (!isFiniteNum(v)) return "N/A";
+  return `${v.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}${suffix}`;
+}
+
+function fmtAnchorPacketLine(label, a) {
+  if (!a) return `- ${label}: NONE`;
+  const dist = isFiniteNum(a.dist_pct) ? fmtSignedNum(a.dist_pct, 2, "%") : "N/A";
+  return `- ${label}: ${fmtUsd(a.price, 1)} (${dist} vs live) · ${a.tag || "UNSPECIFIED"}${a.date ? " · " + a.date : ""}`;
+}
+
+function formatAiDataPacket(snapshot) {
+  const nowSec = Date.now() / 1000;
+  const nav = snapshot.nav || {};
+  const gate = snapshot.gate || {};
+  const cortex = snapshot.cortex || {};
+  const bottom = snapshot.bottom_line || {};
+  const conflicts = snapshot.conflicts || [];
+  const vp = nav.vp_30d || {};
+  const d1 = nav.d1 || {};
+  const etf = nav.etf_flows || {};
+  const fg = nav.fear_greed || {};
+  const lg = gate.layer_g || {};
+  const la = gate.layer_a || {};
+  const lt = gate.layer_t || {};
+  const le = gate.layer_e || {};
+  const anc = gate.anchors || {};
+
+  const navSecStatus = (nav.secondary_statuses || []).length ? ` + ${nav.secondary_statuses.join(" + ")}` : "";
+  const gateSecStatus = (gate.secondary_statuses || []).length ? ` + ${gate.secondary_statuses.join(" + ")}` : "";
+
+  const lines = [
+    "# BTC Trio Cockpit — AI Data Packet",
+    `- Copied: ${fmtUtc(nowSec)} / ${fmtSgt(nowSec)}`,
+    `- Snapshot Built: ${fmtUtc(num(snapshot.built_ts)) || snapshot.built_utc || "N/A"} / ${fmtSgt(num(snapshot.built_ts)) || snapshot.built_sgt || "N/A"}`,
+    `- Source Mode: ${lastModeLabel}`,
+    "- Rule: NAV informs -> GATE decides -> CORTEX warns (no blended score)",
+    "",
+    "## Health Summary",
+    `- NAV (Eyes): ${nav.status || "OFFLINE"}${navSecStatus} · ${fmtAge(nav.age_h)} (limit ${fmtPlainNum(nav.max_age_h, 1, "h")})`,
+    `- GATE (Brakes): ${gate.status || "OFFLINE"}${gateSecStatus} · ${fmtAge(gate.age_h)} (limit ${fmtPlainNum(gate.max_age_h, 1, "h")})`,
+    `- CORTEX (Smoke Alarm): ${cortex.badge || cortex.status || "LOCAL-ONLY / CHECK TELEGRAM"}`,
+    "",
+    "## 1. Eyes — BTC-AI-Navigator",
+  ];
+
+  if (nav.status === "OFFLINE") {
+    lines.push(`- OFFLINE: ${(nav.status_reasons || []).join("; ") || "unavailable"}`);
+  } else {
+    lines.push(
+      `- Built: ${nav.built_utc || "N/A"} / ${nav.built_sgt || "N/A"}${nav.pack_no ? ` · Pack #${nav.pack_no}` : ""}`,
+      `- Complete: ${nav.complete === false ? "false" : nav.complete === true ? "true" : "missing"} · Declared gaps: ${(nav.gaps || []).length ? nav.gaps.join(", ") : "none"}`,
+      `- Spot Ref: ${fmtUsd(nav.spot, 2)} · CB Prem: ${fmtSignedNum(nav.cb_premium_bps, 2, " bps")} · Venues agree: ${nav.venues_agree === false ? "NO" : nav.venues_agree === true ? "YES" : "N/A"}${isFiniteNum(nav.venue_spread_pct) ? ` (spread ${nav.venue_spread_pct.toFixed(3)}%)` : ""}`,
+      `- 30D VP: POC ${fmtUsd(vp.poc, 0)} · VAH ${fmtUsd(vp.vah, 0)} · VAL ${fmtUsd(vp.val, 0)}`,
+      `- Spot CVD (BTC): 24h ${fmtSignedNum(nav.cvd_24h, 0)} · 7d ${fmtSignedNum(nav.cvd_7d, 0)} · 30d ${fmtSignedNum(nav.cvd_30d, 0)}`,
+      `- 1D Structure: EMA21 ${fmtUsd(d1.ema21, 0)} (live ${fmtSignedNum(d1.live_dist_ema21_pct, 2, "%")}) · SMA200 ${fmtUsd(d1.sma200, 0)} (live ${fmtSignedNum(d1.live_dist_sma200_pct, 2, "%")}) · RSI14 ${fmtPlainNum(d1.rsi14, 1)} · ATR14 ${fmtUsd(d1.atr14, 0)} · RV30 ${fmtPlainNum(d1.rv30_pct, 1, "%")}`,
+      `- Derivs: DVOL ${fmtPlainNum(nav.dvol, 2)} (${fmtPlainNum(nav.dvol_percentile, 1, "th pct")}) · OKX funding 8h ${fmtSignedNum(nav.okx_funding_8h_pct, 4, "%")}`,
+      `- US Spot ETF Flows: 1d ${fmtSignedUsdM(etf.d1_usd)} · 5d ${fmtSignedUsdM(etf.d5_usd)} · 20d ${fmtSignedUsdM(etf.d20_usd)}${etf.window_end ? ` (to ${etf.window_end})` : ""}`,
+      `- Fear & Greed: ${isFiniteNum(fg.value) ? `${fg.value}${fg.classification ? " (" + fg.classification + ")" : ""}` : "N/A"}`
+    );
+    if ((nav.status_reasons || []).length) {
+      lines.push(`- Status notes: ${nav.status_reasons.join("; ")}`);
+    }
+  }
+
+  lines.push("", "## 2. Brakes — BTC-GATE-Protocol v1.2");
+  if (gate.status === "OFFLINE") {
+    lines.push(`- OFFLINE: ${(gate.status_reasons || []).join("; ") || "unavailable"}`);
+  } else {
+    lines.push(
+      `- Built: ${gate.built_utc || "N/A"} / ${gate.built_sgt || "N/A"}${gate.report_number ? ` · Pack #${gate.report_number}` : ""}`,
+      `- Verdict: ${gate.verdict || "UNKNOWN"} — ${gate.reason || "no reason"}`,
+      `- Layers: G=${lg.status || "?"} (tier ${lg.tier || "?"}) · A=${la.band_status || "?"} · T=${lt.state || "?"} · E=${le.state || "?"}`,
+      `- Live Price: ${fmtUsd(gate.live_price, 1)} (${gate.source_exchange || "spot"}) · ATR14 ${fmtUsd(gate.atr14, 1)}${gate.last_closed_1d_date ? ` · Last closed 1D ${gate.last_closed_1d_date}` : ""}`,
+      fmtAnchorPacketLine("Resistance", anc.resistance),
+      fmtAnchorPacketLine("Support", anc.support),
+      fmtAnchorPacketLine("Invalidation", anc.invalidation),
+      `- Macro/Env: DXY ${fmtPlainNum(le.dxy_value, 2)} (${le.dxy_dir || "?"}) · DFII10 ${fmtPlainNum(le.dfii10_value, 2, "%")} (${le.dfii10_dir || "?"}) · ETF 20d ${isFiniteNum(le.etf_20d_usd_m) ? fmtSignedNum(le.etf_20d_usd_m, 2, "M") : "N/A"}`,
+      `- Complete: ${gate.complete === false ? "false" : gate.complete === true ? "true" : "missing"} · Declared gaps: ${(gate.gaps || []).length ? gate.gaps.join(", ") : "none"}`
+    );
+  }
+
+  lines.push("", "## 3. Smoke Alarm — CORTEX-BTC v2.7.1");
+  if (cortex.remote_feed_configured && cortex.remote_summary) {
+    lines.push(
+      `- Status: ${cortex.status} · Alarm: ${cortex.remote_summary.alarm_state || "UNKNOWN"}${cortex.remote_summary.summary ? ` — ${cortex.remote_summary.summary}` : ""}`,
+      `- Feed built: ${cortex.built_utc || "N/A"} / ${cortex.built_sgt || "N/A"}`
+    );
+  } else {
+    lines.push("- LOCAL-ONLY / CHECK TELEGRAM (127.0.0.1:8787 laptop-only, token-gated — never exposed remotely; rely on Telegram alerts away from home)");
+  }
+
+  lines.push("", "## 4. Conflicts, Vetoes & Gaps");
+  if (!conflicts.length) {
+    lines.push("- None");
+  } else {
+    for (const c of conflicts) {
+      const tag = c.severity === "veto" ? "VETO" : c.severity === "warn" ? "WARN" : "NOTE";
+      lines.push(`- [${tag}] ${c.source || "SYSTEM"}: ${c.detail || ""}`);
+    }
+  }
+
+  lines.push(
+    "",
+    "## 5. Plain-English Bottom Line",
+    `- Light: ${bottom.light || "AMBER"} — ${bottom.headline || "Status unavailable"}`,
+    `- NAV informs: ${bottom.nav_informs || "N/A"}`,
+    `- GATE decides: ${bottom.gate_decides || "N/A"}`,
+    `- CORTEX warns: ${bottom.cortex_warns || "LOCAL-ONLY / CHECK TELEGRAM"}`,
+    "",
+    "## Analysis Instructions",
+    "- Analyze this snapshot strictly using the data above. Do not fabricate missing/gap fields or invent a 0-100 composite score.",
+    "- Flag stale/partial sources explicitly and obey: NAV informs -> GATE decides -> CORTEX warns.",
+    "- Report all timestamps using UTC and SGT (UTC+8) only."
+  );
+  return lines.join("\n");
+}
+
+function legacyCopy(text) {
+  const prevFocus = document.activeElement;
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+  document.body.appendChild(field);
+  field.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+    if (prevFocus && typeof prevFocus.focus === "function") {
+      prevFocus.focus({ preventScroll: true });
+    }
+  }
+}
+
+function reportCopyStatus(btn, ok, customMsg) {
+  const tip = btn.nextElementSibling;
+  clearTimeout(copyTimers.get(btn));
+  btn.removeAttribute("data-copied");
+  btn.removeAttribute("data-failed");
+  let msg = customMsg || (ok ? "Copied" : "Copy failed");
+  if (msg === lastCopyMessage) msg += "\u00A0";
+  lastCopyMessage = msg;
+  if (tip) tip.textContent = "";
+  void btn.offsetWidth;
+  btn.setAttribute(ok ? "data-copied" : "data-failed", "");
+  btn.textContent = ok ? "✓ Packet copied" : "✕ Copy failed";
+  requestAnimationFrame(() => {
+    if (tip) tip.textContent = msg;
+  });
+  copyTimers.set(btn, setTimeout(() => {
+    btn.removeAttribute("data-copied");
+    btn.removeAttribute("data-failed");
+    btn.textContent = "Copy data packet";
+    if (tip) tip.textContent = "";
+  }, 2200));
+}
+
+async function copyDataPacket() {
+  const btn = document.getElementById("copy-packet-btn");
+  if (!lastSnapshot) {
+    reportCopyStatus(btn, false, "No snapshot yet");
+    return;
+  }
+  const text = formatAiDataPacket(lastSnapshot);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(text);
+    } else if (!legacyCopy(text)) {
+      throw new Error("Clipboard unavailable");
+    }
+    reportCopyStatus(btn, true, "Copied");
+  } catch {
+    if (legacyCopy(text)) {
+      reportCopyStatus(btn, true, "Copied");
+    } else {
+      reportCopyStatus(btn, false, "Copy failed");
+    }
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("refresh-btn").addEventListener("click", refreshLive);
+  document.getElementById("copy-packet-btn").addEventListener("click", copyDataPacket);
   loadInitialSnapshot();
 });
