@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "app": "btc-trio-cockpit",
-  "built_ts": 1798048775.0,
-  "built_iso_utc": "2026-12-23T17:59:35Z",
-  "built_utc": "2026-12-23 17:59 UTC",
-  "built_sgt": "2026-12-24 01:59 SGT",
-  "built_dual": "2026-12-23 17:59 UTC / 2026-12-24 01:59 SGT",
+  "built_ts": 1798067878.0,
+  "built_iso_utc": "2026-12-23T23:17:58Z",
+  "built_utc": "2026-12-23 23:17 UTC",
+  "built_sgt": "2026-12-24 07:17 SGT",
+  "built_dual": "2026-12-23 23:17 UTC / 2026-12-24 07:17 SGT",
   "sources": {
     "nav": {
       "name": "BTC-AI-Navigator",
@@ -64,14 +64,14 @@
     "status_reasons": [
       "NAV reports complete: false"
     ],
-    "built_ts": 1798046035.0,
-    "built_utc": "2026-12-23 17:13 UTC",
-    "built_sgt": "2026-12-24 01:13 SGT",
-    "built_iso_utc": "2026-12-23T17:13:55Z",
-    "age_h": 0.76,
+    "built_ts": 1798066352.0,
+    "built_utc": "2026-12-23 22:52 UTC",
+    "built_sgt": "2026-12-24 06:52 SGT",
+    "built_iso_utc": "2026-12-23T22:52:32Z",
+    "age_h": 0.42,
     "max_age_h": 2.0,
     "median_gap_h": 5.04,
-    "pack_no": 98,
+    "pack_no": 99,
     "pack_version": "navigator v1.3",
     "complete": false,
     "core_complete": true,
@@ -88,7 +88,7 @@
         "id": "structure",
         "title": "1 STRUCTURE · own closed UTC klines",
         "status": "OK",
-        "age_h": 1.2
+        "age_h": 1.9
       },
       {
         "id": "spot_flow",
@@ -106,36 +106,36 @@
         "id": "onchain",
         "title": "4 ON-CHAIN · CoinMetrics + Algoros + Kote",
         "status": "OK",
-        "age_h": 41.2
+        "age_h": 46.9
       },
       {
         "id": "flows",
         "title": "5 FLOWS · ETF + Stablecoins",
         "status": "OK",
-        "age_h": 41.2
+        "age_h": 46.9
       },
       {
         "id": "macro",
         "title": "6 MACRO · Yahoo + FRED",
         "status": "OK",
-        "age_h": 65.2
+        "age_h": 46.9
       }
     ],
     "bad_sections": [],
-    "spot": 46853.77,
-    "venue_spread_pct": 0.1428,
+    "spot": 46938.07,
+    "venue_spread_pct": 0.1224,
     "venues_agree": true,
-    "cb_premium_bps": -13.06,
-    "cvd_24h": 295.75,
-    "cvd_7d": 3804.98,
+    "cb_premium_bps": -9.41,
+    "cvd_24h": -1528.26,
+    "cvd_7d": 2080.79,
     "cvd_30d": -2948.63,
-    "l2_imb_1pct": 1.17,
+    "l2_imb_1pct": 1.42,
     "d1": {
       "close": 48033.77,
       "ema21": 48882.97,
       "sma200": 68708.39,
-      "live_dist_ema21_pct": -4.15,
-      "live_dist_sma200_pct": -31.81,
+      "live_dist_ema21_pct": -3.98,
+      "live_dist_sma200_pct": -31.69,
       "atr14": 2991.92,
       "atr14_pct": 6.23,
       "rsi14": 43.4,
@@ -148,10 +148,10 @@
       "vah": 51900.0,
       "val": 42000.0
     },
-    "dvol": 64.47,
+    "dvol": 63.93,
     "dvol_percentile": 92.0,
-    "wing_skew": 8.23,
-    "okx_funding_8h_pct": 0.01,
+    "wing_skew": 6.99,
+    "okx_funding_8h_pct": 0.008112,
     "etf_flows": {
       "d1_usd": -54000000.0,
       "d5_usd": -607890000.0,
@@ -185,7 +185,7 @@
         "ts": 1798185600.0,
         "utc": "2026-12-25 08:00 UTC",
         "sgt": "2026-12-25 16:00 SGT",
-        "hours_from_now": 38.0
+        "hours_from_now": 32.7
       },
       {
         "name": "US Non-Farm Payrolls (Dec 2026)",
@@ -194,7 +194,7 @@
         "ts": 1799415000.0,
         "utc": "2027-01-08 13:30 UTC",
         "sgt": "2027-01-08 21:30 SGT",
-        "hours_from_now": 379.5
+        "hours_from_now": 374.2
       },
       {
         "name": "US CPI (Dec 2026)",
@@ -203,7 +203,7 @@
         "ts": 1799847000.0,
         "utc": "2027-01-13 13:30 UTC",
         "sgt": "2027-01-13 21:30 SGT",
-        "hours_from_now": 499.5
+        "hours_from_now": 494.2
       },
       {
         "name": "FOMC Rate Decision",
@@ -212,7 +212,7 @@
         "ts": 1801076400.0,
         "utc": "2027-01-27 19:00 UTC",
         "sgt": "2027-01-28 03:00 SGT",
-        "hours_from_now": 841.0
+        "hours_from_now": 835.7
       },
       {
         "name": "Deribit Q1 Quarterly Options Expiry",
@@ -221,49 +221,49 @@
         "ts": 1806048000.0,
         "utc": "2027-03-26 08:00 UTC",
         "sgt": "2027-03-26 16:00 SGT",
-        "hours_from_now": 2222.0
+        "hours_from_now": 2216.7
       }
     ],
     "network": {
-      "ts": 1798046027,
+      "ts": 1798066342,
       "source": "mempool.space + blockstream.info",
       "status": "OK",
       "fees_sat_vb": {
-        "fastest": 6,
-        "half_hour": 5,
+        "fastest": 1,
+        "half_hour": 1,
         "hour": 1,
         "economy": 1,
         "minimum": 1
       },
       "mempool": {
-        "tx_count": 97644,
-        "vsize_mb": 42.35,
-        "total_fee_btc": 0.151
+        "tx_count": 83165,
+        "vsize_mb": 38.75,
+        "total_fee_btc": 0.0606
       },
       "mining": {
-        "difficulty_progress_pct": 76.98,
-        "difficulty_est_change_pct": -5.52,
-        "difficulty_remaining_blocks": 464,
-        "difficulty_retarget_eta_utc": "2026-12-27T03:07:58Z",
-        "avg_block_time_sec": 635.5,
-        "hashrate_eh_s_latest": 861.74,
+        "difficulty_progress_pct": 78.42,
+        "difficulty_est_change_pct": -5.7,
+        "difficulty_remaining_blocks": 435,
+        "difficulty_retarget_eta_utc": "2026-12-27T03:48:06Z",
+        "avg_block_time_sec": 636.6,
+        "hashrate_eh_s_latest": 856.93,
         "hashrate_eh_s_30d_change_pct": -20.9
       },
       "tip_canary": {
-        "mempool_height": 981328,
-        "mempool_hash": "000000000000000000020cbc66e0e8b4ec492fb218f36ca295158941686a24c5",
-        "blockstream_height": 981328,
-        "blockstream_hash": "000000000000000000020cbc66e0e8b4ec492fb218f36ca295158941686a24c5",
+        "mempool_height": 981357,
+        "mempool_hash": "0000000000000000000070de486be111f5ab97a269536f360db4e3adb50de69b",
+        "blockstream_height": 981357,
+        "blockstream_hash": "0000000000000000000070de486be111f5ab97a269536f360db4e3adb50de69b",
         "height_diff": 0,
         "hashes_match": true,
         "split_alert": false
       }
     },
     "cg_global_ref": {
-      "ts": 1798045667.0,
-      "global_oi_usd": 36765788550.08,
-      "btc_funding_8h_pct": 0.008224,
-      "btc_liq_total_24h_usd": 335681786.33
+      "ts": 1798066110.0,
+      "global_oi_usd": 36464870222.88,
+      "btc_funding_8h_pct": 0.008101,
+      "btc_liq_total_24h_usd": 106161795.7
     }
   },
   "gate": {
@@ -278,7 +278,7 @@
     "built_utc": "2026-12-23 05:59 UTC",
     "built_sgt": "2026-12-23 13:59 SGT",
     "built_iso_utc": "2026-12-23T05:59:22Z",
-    "age_h": 12.0,
+    "age_h": 17.31,
     "max_age_h": 28.0,
     "protocol_version": "1.2",
     "report_number": 29,
@@ -352,19 +352,19 @@
     "badge": "STALE / CHECK TELEGRAM",
     "local_endpoint_note": "127.0.0.1:8787 (X-Token, laptop-only — never exposed)",
     "remote_feed_configured": true,
-    "built_ts": 1798038348.0,
-    "built_utc": "2026-12-23 15:05 UTC",
-    "built_sgt": "2026-12-23 23:05 SGT",
-    "built_iso_utc": "2026-12-23T15:05:48Z",
-    "age_h": 2.9,
+    "built_ts": 1798058600.0,
+    "built_utc": "2026-12-23 20:43 UTC",
+    "built_sgt": "2026-12-24 04:43 SGT",
+    "built_iso_utc": "2026-12-23T20:43:20Z",
+    "age_h": 2.58,
     "max_age_h": 2.0,
     "status_reasons": [
-      "Age 2.9h exceeds 2.0h freshness limit"
+      "Age 2.6h exceeds 2.0h freshness limit"
     ],
     "extension_hook": "Set optional CORTEX_REMOTE_URL (sanitized public HTTPS JSON, no X-Token or % balances) to enable remote read-only status.",
     "remote_summary": {
       "alarm_state": "CALM",
-      "summary": "L13 tip #981316 OK · L15 bitstamp_usdc:-2bps, coinbase_usdt:-13bps, kraken_usdt:-12bps · non-price sentinel CALM",
+      "summary": "L13 tip #981342 OK · L15 bitstamp_usdc:-2bps, coinbase_usdt:-12bps, kraken_usdt:-12bps · non-price sentinel CALM",
       "telegram_active": false
     },
     "gaps": []
@@ -387,23 +387,13 @@
     },
     {
       "severity": "info",
-      "source": "NAV ↔ GATE",
-      "detail": "Short-term spot CVD 24h is positive (+296 BTC) while GATE 1D trend is BEAR"
-    },
-    {
-      "severity": "warn",
-      "source": "NAV ↔ GATE",
-      "detail": "Spot snapshot drift -0.57% (NAV $46,853.77 vs GATE $47,121.00 — different build times)"
-    },
-    {
-      "severity": "info",
       "source": "NAV · CAL",
       "detail": "USD macro calendar WEEKEND_ROLLOVER: ending week complete; ForexFactory nextweek feed unavailable (404)"
     },
     {
       "severity": "warn",
       "source": "NAV · T1",
-      "detail": "Deribit Q4 Quarterly Options Expiry (in 38.0h · 2026-12-25 08:00 UTC / 2026-12-25 16:00 SGT)"
+      "detail": "Deribit Q4 Quarterly Options Expiry (in 32.7h · 2026-12-25 08:00 UTC / 2026-12-25 16:00 SGT)"
     },
     {
       "severity": "info",
@@ -420,10 +410,10 @@
     "light": "AMBER",
     "headline": "CAUTION — STALE/PARTIAL DATA (GATE: WAIT)",
     "rule": "NAV informs → GATE decides → CORTEX warns",
-    "nav_informs": "Spot $46,853.77 · PARTIAL (0.8h old)",
-    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:BEAR / E:ALL_HOSTILE · 12.0h old",
+    "nav_informs": "Spot $46,938.07 · PARTIAL (0.4h old)",
+    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:BEAR / E:ALL_HOSTILE · 17.3h old",
     "cortex_warns": "STALE — STALE / CHECK TELEGRAM",
-    "spot_drift_pct": -0.57
+    "spot_drift_pct": -0.39
   },
   "coinglass_lane": {
     "id": "coinglass",
@@ -433,12 +423,12 @@
     "status": "OK",
     "secondary_statuses": [],
     "status_reasons": [],
-    "built_ts": 1798033293.0,
-    "built_utc": "2026-12-23 13:41 UTC",
-    "built_sgt": "2026-12-23 21:41 SGT",
-    "age_h": 4.3,
+    "built_ts": 1798055780.0,
+    "built_utc": "2026-12-23 19:56 UTC",
+    "built_sgt": "2026-12-24 03:56 SGT",
+    "age_h": 3.36,
     "max_age_h": 8.0,
-    "batch": 31,
+    "batch": 32,
     "metrics_ok": 15,
     "metrics_total": 15,
     "metrics_failed": [],
@@ -521,10 +511,10 @@
       "bitcoin-entity-adjusted-sth-transfer-volume-at-loss (96%)"
     ],
     "crosscheck_vs_nav": {
-      "ts_gap_h": 3.55,
-      "oi_usd_drift_pct": -0.44,
-      "funding_8h_diff_bps": 0.124,
-      "liq_24h_drift_pct": -8.46,
+      "ts_gap_h": 2.87,
+      "oi_usd_drift_pct": 1.03,
+      "funding_8h_diff_bps": 0.017,
+      "liq_24h_drift_pct": 209.85,
       "drift_flag": false
     }
   }
