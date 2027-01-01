@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "app": "btc-trio-cockpit",
-  "built_ts": 1798802991.0,
-  "built_iso_utc": "2027-01-01T11:29:50Z",
-  "built_utc": "2027-01-01 11:29 UTC",
-  "built_sgt": "2027-01-01 19:29 SGT",
-  "built_dual": "2027-01-01 11:29 UTC / 2027-01-01 19:29 SGT",
+  "built_ts": 1798834118.0,
+  "built_iso_utc": "2027-01-01T20:08:38Z",
+  "built_utc": "2027-01-01 20:08 UTC",
+  "built_sgt": "2027-01-02 04:08 SGT",
+  "built_dual": "2027-01-01 20:08 UTC / 2027-01-02 04:08 SGT",
   "sources": {
     "nav": {
       "name": "BTC-AI-Navigator",
@@ -64,14 +64,14 @@
       "PARTIAL"
     ],
     "status_reasons": [
-      "Age 3.3h exceeds 2.0h freshness limit",
+      "Age 12.0h exceeds 2.0h freshness limit",
       "NAV reports complete: false"
     ],
     "built_ts": 1798791020.0,
     "built_utc": "2027-01-01 08:10 UTC",
     "built_sgt": "2027-01-01 16:10 SGT",
     "built_iso_utc": "2027-01-01T08:10:20Z",
-    "age_h": 3.33,
+    "age_h": 11.97,
     "max_age_h": 2.0,
     "median_gap_h": 4.56,
     "pack_no": 151,
@@ -190,7 +190,7 @@
         "ts": 1799415000.0,
         "utc": "2027-01-08 13:30 UTC",
         "sgt": "2027-01-08 21:30 SGT",
-        "hours_from_now": 170.0
+        "hours_from_now": 161.4
       },
       {
         "name": "US CPI (Dec 2026)",
@@ -199,7 +199,7 @@
         "ts": 1799847000.0,
         "utc": "2027-01-13 13:30 UTC",
         "sgt": "2027-01-13 21:30 SGT",
-        "hours_from_now": 290.0
+        "hours_from_now": 281.4
       },
       {
         "name": "FOMC Rate Decision",
@@ -208,7 +208,7 @@
         "ts": 1801076400.0,
         "utc": "2027-01-27 19:00 UTC",
         "sgt": "2027-01-28 03:00 SGT",
-        "hours_from_now": 631.5
+        "hours_from_now": 622.9
       },
       {
         "name": "Deribit Q1 Quarterly Options Expiry",
@@ -217,7 +217,7 @@
         "ts": 1806048000.0,
         "utc": "2027-03-26 08:00 UTC",
         "sgt": "2027-03-26 16:00 SGT",
-        "hours_from_now": 2012.5
+        "hours_from_now": 2003.9
       }
     ],
     "network": {
@@ -274,7 +274,7 @@
     "built_utc": "2027-01-01 06:53 UTC",
     "built_sgt": "2027-01-01 14:53 SGT",
     "built_iso_utc": "2027-01-01T06:53:02Z",
-    "age_h": 4.61,
+    "age_h": 13.26,
     "max_age_h": 28.0,
     "protocol_version": "1.2",
     "report_number": 38,
@@ -348,19 +348,19 @@
     "badge": "STALE / CHECK TELEGRAM",
     "local_endpoint_note": "127.0.0.1:8787 (X-Token, laptop-only — never exposed)",
     "remote_feed_configured": true,
-    "built_ts": 1798789265.0,
-    "built_utc": "2027-01-01 07:41 UTC",
-    "built_sgt": "2027-01-01 15:41 SGT",
-    "built_iso_utc": "2027-01-01T07:41:05Z",
-    "age_h": 3.81,
+    "built_ts": 1798819642.0,
+    "built_utc": "2027-01-01 16:07 UTC",
+    "built_sgt": "2027-01-02 00:07 SGT",
+    "built_iso_utc": "2027-01-01T16:07:22Z",
+    "age_h": 4.02,
     "max_age_h": 2.0,
     "status_reasons": [
-      "Age 3.8h exceeds 2.0h freshness limit"
+      "Age 4.0h exceeds 2.0h freshness limit"
     ],
     "extension_hook": "Set optional CORTEX_REMOTE_URL (sanitized public HTTPS JSON, no X-Token or % balances) to enable remote read-only status.",
     "remote_summary": {
       "alarm_state": "CALM",
-      "summary": "L13 tip #982593 OK · L15 bitstamp_usdc:-2bps, coinbase_usdt:-13bps, kraken_usdt:-13bps · non-price sentinel CALM",
+      "summary": "L13 tip #982635 OK · L15 bitstamp_usdc:-2bps, coinbase_usdt:-13bps, kraken_usdt:-13bps · non-price sentinel CALM",
       "telegram_active": false
     },
     "gaps": []
@@ -369,7 +369,7 @@
     {
       "severity": "warn",
       "source": "NAV",
-      "detail": "NAV is STALE: Age 3.3h exceeds 2.0h freshness limit; NAV reports complete: false"
+      "detail": "NAV is STALE: Age 12.0h exceeds 2.0h freshness limit; NAV reports complete: false"
     },
     {
       "severity": "warn",
@@ -384,7 +384,7 @@
     {
       "severity": "info",
       "source": "COINGLASS",
-      "detail": "1Y >=90th pct on-chain: bitcoin-entity-adjusted-sth-transfer-volume-at-loss (98%), bitcoin-long-term-holder-loss-exchange-inflows (91%), bitcoin-total-onchain-transfer-volume (92%)"
+      "detail": "1Y >=90th pct on-chain: bitcoin-miner-netflow (93%), bitcoin-whale-exchange-withdrawal-volume (95%), bitcoin-onchain-volume-moved-at-loss (96%), bitcoin-entity-adjusted-sth-transfer-volume-at-loss (98%)"
     },
     {
       "severity": "warn",
@@ -396,8 +396,8 @@
     "light": "AMBER",
     "headline": "CAUTION — STALE/PARTIAL DATA (GATE: WAIT)",
     "rule": "NAV informs → GATE decides → CORTEX warns",
-    "nav_informs": "Spot $49,396.39 · STALE (3.3h old)",
-    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:RANGE / E:ALL_HOSTILE · 4.6h old",
+    "nav_informs": "Spot $49,396.39 · STALE (12.0h old)",
+    "gate_decides": "Verdict WAIT · G:CLEAR / A:MID_RANGE / T:RANGE / E:ALL_HOSTILE · 13.3h old",
     "cortex_warns": "STALE — STALE / CHECK TELEGRAM",
     "spot_drift_pct": -0.01
   },
@@ -409,12 +409,12 @@
     "status": "OK",
     "secondary_statuses": [],
     "status_reasons": [],
-    "built_ts": 1798775221.0,
-    "built_utc": "2027-01-01 03:47 UTC",
-    "built_sgt": "2027-01-01 11:47 SGT",
-    "age_h": 7.71,
+    "built_ts": 1798807500.0,
+    "built_utc": "2027-01-01 12:45 UTC",
+    "built_sgt": "2027-01-01 20:45 SGT",
+    "age_h": 7.39,
     "max_age_h": 8.0,
-    "batch": 63,
+    "batch": 64,
     "metrics_ok": 15,
     "metrics_total": 15,
     "metrics_failed": [],
@@ -425,41 +425,61 @@
         "slug": "bitcoin-miner-netflow",
         "name": "Miner Net Flow",
         "group": "miners",
-        "value": 39.7736,
+        "value": 393.91,
         "unit": "BTC",
-        "pct_1y": 55.1,
-        "data_date": "2026-12-29",
-        "data_age_days": 3
+        "pct_1y": 92.7,
+        "data_date": "2026-12-28",
+        "data_age_days": 4
       },
       {
         "slug": "bitcoin-total-miner-exchange-inflows",
         "name": "Total Miner-to-Exchange Inflows",
         "group": "miners",
-        "value": 53.1423,
+        "value": 118.289,
         "unit": "BTC",
-        "pct_1y": 0.2,
-        "data_date": "2026-12-30",
-        "data_age_days": 2
+        "pct_1y": 19.2,
+        "data_date": "2026-12-28",
+        "data_age_days": 4
       },
       {
         "slug": "bitcoin-whale-exchange-deposit-volume",
         "name": "Whale Exchange Deposit Volume",
         "group": "whales",
-        "value": 12359.8,
+        "value": 14745.2,
         "unit": "BTC",
-        "pct_1y": 68.0,
-        "data_date": "2026-12-29",
-        "data_age_days": 3
+        "pct_1y": 77.5,
+        "data_date": "2026-12-28",
+        "data_age_days": 4
+      },
+      {
+        "slug": "bitcoin-whale-exchange-withdrawal-volume",
+        "name": "Whale Exchange Withdrawal Volume",
+        "group": "whales",
+        "value": 29327.7,
+        "unit": "BTC",
+        "pct_1y": 95.1,
+        "data_date": "2026-12-28",
+        "data_age_days": 4
       },
       {
         "slug": "bitcoin-share-of-onchain-volume-in-profit",
         "name": "Share of Transfer Volume in Profit",
         "group": "profit_loss",
-        "value": 0.349178,
+        "value": 0.378938,
         "unit": null,
-        "pct_1y": 14.4,
-        "data_date": "2026-12-29",
-        "data_age_days": 3
+        "pct_1y": 17.8,
+        "data_date": "2026-12-28",
+        "data_age_days": 4
+      },
+      {
+        "slug": "bitcoin-onchain-volume-moved-at-loss",
+        "name": "Transfer Volume in Loss",
+        "group": "profit_loss",
+        "value": 148552.0,
+        "unit": "BTC",
+        "pct_1y": 96.0,
+        "data_date": "2026-12-28",
+        "data_age_days": 4
       },
       {
         "slug": "bitcoin-entity-adjusted-sth-transfer-volume-at-loss",
@@ -475,33 +495,25 @@
         "slug": "bitcoin-long-term-holder-loss-exchange-inflows",
         "name": "Long-Term Holder Exchange Inflow Volume in Loss",
         "group": "profit_loss",
-        "value": 4267.43,
+        "value": 3043.51,
         "unit": "BTC",
-        "pct_1y": 91.4,
-        "data_date": "2026-12-30",
-        "data_age_days": 2
-      },
-      {
-        "slug": "bitcoin-total-onchain-transfer-volume",
-        "name": "Total Transfer Volume",
-        "group": "activity",
-        "value": 1115860.0,
-        "unit": "BTC",
-        "pct_1y": 91.7,
+        "pct_1y": 87.5,
         "data_date": "2026-12-28",
         "data_age_days": 4
       }
     ],
     "high_pctl_slugs": [
+      "bitcoin-miner-netflow (93%)",
+      "bitcoin-whale-exchange-withdrawal-volume (95%)",
+      "bitcoin-onchain-volume-moved-at-loss (96%)",
       "bitcoin-entity-adjusted-sth-transfer-volume-at-loss (98%)",
-      "bitcoin-long-term-holder-loss-exchange-inflows (91%)",
       "bitcoin-total-onchain-transfer-volume (92%)"
     ],
     "crosscheck_vs_nav": {
-      "ts_gap_h": 4.47,
-      "oi_usd_drift_pct": -0.61,
-      "funding_8h_diff_bps": -0.139,
-      "liq_24h_drift_pct": 6.59,
+      "ts_gap_h": 4.54,
+      "oi_usd_drift_pct": 0.08,
+      "funding_8h_diff_bps": -0.008,
+      "liq_24h_drift_pct": -5.02,
       "drift_flag": false
     }
   }
